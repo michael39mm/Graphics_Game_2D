@@ -1,0 +1,5 @@
+build/
+build-*/
+.vs/
+x64/
+*.user

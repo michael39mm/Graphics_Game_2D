@@ -1,0 +1,1 @@
+Optional: wood_floor / wallpaper / concrete / brick / grass / asphalt (.jpg or .png). If missing, the game draws its own.
