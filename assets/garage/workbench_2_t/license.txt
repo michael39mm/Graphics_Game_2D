@@ -1,0 +1,11 @@
+Model Information:
+* title:	Rust Born - 3 Simple props
+* source:	https://sketchfab.com/3d-models/rust-born-3-simple-props-94936c8e647c44e687349c26525a7de9
+* author:	Andrew Vladimirov (https://sketchfab.com/advladim)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Rust Born - 3 Simple props" (https://sketchfab.com/3d-models/rust-born-3-simple-props-94936c8e647c44e687349c26525a7de9) by Andrew Vladimirov (https://sketchfab.com/advladim) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -1,0 +1,11 @@
+Model Information:
+* title:	(low poly) Butcher Knife
+* source:	https://sketchfab.com/3d-models/low-poly-butcher-knife-a9db8936217947e0a5a41023bf78a131
+* author:	proganer_ (https://sketchfab.com/proganer_)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "(low poly) Butcher Knife" (https://sketchfab.com/3d-models/low-poly-butcher-knife-a9db8936217947e0a5a41023bf78a131) by proganer_ (https://sketchfab.com/proganer_) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

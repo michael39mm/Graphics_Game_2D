@@ -1,1 +1,0 @@
-Put the model files here (.obj + .mtl + textures, or .fbx / .gltf / .glb). The game picks the first model file in this folder.

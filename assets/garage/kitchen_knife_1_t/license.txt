@@ -1,0 +1,11 @@
+Model Information:
+* title:	Kitchen knife
+* source:	https://sketchfab.com/3d-models/kitchen-knife-124ae69d44384df391693de8af0e4a50
+* author:	HEX 17 (https://sketchfab.com/HEX.017)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Kitchen knife" (https://sketchfab.com/3d-models/kitchen-knife-124ae69d44384df391693de8af0e4a50) by HEX 17 (https://sketchfab.com/HEX.017) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

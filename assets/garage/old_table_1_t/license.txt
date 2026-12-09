@@ -1,0 +1,11 @@
+Model Information:
+* title:	Counter Top Hatch
+* source:	https://sketchfab.com/3d-models/counter-top-hatch-cab7ddf5f4914f6ab9c72e9716c43c15
+* author:	RBG_illustrations (https://sketchfab.com/RBG_illustrations)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Counter Top Hatch" (https://sketchfab.com/3d-models/counter-top-hatch-cab7ddf5f4914f6ab9c72e9716c43c15) by RBG_illustrations (https://sketchfab.com/RBG_illustrations) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

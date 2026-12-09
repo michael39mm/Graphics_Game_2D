@@ -1,0 +1,11 @@
+Model Information:
+* title:	Trash Can | Garbage Can | Box | Rubbish Bin.
+* source:	https://sketchfab.com/3d-models/trash-can-garbage-can-box-rubbish-bin-a3a13e34c0954582b49f8af3524e4475
+* author:	mezuna (https://sketchfab.com/mezuna)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Trash Can | Garbage Can | Box | Rubbish Bin." (https://sketchfab.com/3d-models/trash-can-garbage-can-box-rubbish-bin-a3a13e34c0954582b49f8af3524e4475) by mezuna (https://sketchfab.com/mezuna) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
