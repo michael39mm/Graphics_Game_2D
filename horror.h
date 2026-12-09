@@ -11,6 +11,7 @@
 #include "globals.h"
 
 float g_horrorTime = 0.0f;   // ba2alo shaghal 2ad eh (3ashan el 7arakat tebda2 men el awel)
+float g_scareShake = 0.0f;   // ra3sha fag2a men jump scare (el TV, el haykal) - men 0 le 1
 
 void toggleHorror()
 {
@@ -28,6 +29,13 @@ void updateHorror()
 // masalan fel wa2t 1.0: (0.03 * sin(37), ...) = ezaa7a soghayara 3ashwa2eya
 glm::vec3 getCameraShake()
 {
+    // Jump scare: ra3sha 2aweya shwaya (7atta men 3'er horror)
+    if (g_scareShake > 0.0f)
+    {
+        float s = 0.06f * g_scareShake;
+        return glm::vec3(sin(g_time * 61.0f) * s, sin(g_time * 47.0f) * s, sin(g_time * 53.0f) * s);
+    }
+
     if (!g_horror)
         return glm::vec3(0.0f);
 

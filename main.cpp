@@ -291,6 +291,8 @@ int main()
         processInput(window);
         updateInteraction();
         updateHorror();
+        updateWatchers();
+        updateLights();
         computeCamera();
 
         glm::vec3 sky = currentScene().skyColor;

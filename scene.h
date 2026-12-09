@@ -15,11 +15,17 @@
 // ===== Anwa3 el 7araka (lel interaction w lel horror) =====
 const int ANIM_NONE      = 0;
 const int ANIM_ROTATE    = 1;   // yelef w yerga3 (el bab byetfete7 w ye2fel) - amount = daraga
-const int ANIM_TRANSLATE = 2;   // yet7arak f etegah w yerga3 (bab el garage yetla3) - amount = metr
-const int ANIM_SCALE     = 3;   // yekbar w yerga3 (el popcorn) - amount = el zyada (0.6 = 60%)
+const int ANIM_TRANSLATE = 2;   // yet7arak f etegah w yerga3 - amount = metr
+const int ANIM_SCALE     = 3;   // yekbar w yerga3 - amount = el zyada (0.6 = 60%)
 const int ANIM_SPIN      = 4;   // laffat kamla (el marwa7a) - amount = 3adad el laffat
-const int ANIM_SHAKE     = 5;   // yetrese3 (el telephone) - amount = metr
-const int ANIM_SWING     = 6;   // zay el bandool rayeh gay (el badla el mit3alla2a) - amount = daraga
+const int ANIM_SHAKE     = 5;   // yetrese3 (el telephone, el 3arabeya) - amount = metr
+const int ANIM_SWING     = 6;   // zay el bandool rayeh gay (el haykal, el korsy el hazaz) - amount = daraga
+const int ANIM_FLASH     = 7;   // el TV: alwan betnawar wara ba3d (jump scare) - mafeesh 7araka
+const int ANIM_FALL      = 8;   // el kotob bto2a3 men el maktaba 3al ard w terga3 - amount = 2ad eh tetla3 le 2odam
+const int ANIM_LIFT      = 9;   // el sekeena: tetla3 fo2 w telef w tenzel - amount = el ertefa3
+const int ANIM_LUNGE     = 10;  // el haykal byenot 3aleek fag2a w yerga3 - amount = el masafa
+const int ANIM_BOUNCE    = 11;  // el 3arabeya btenot fo2 w ta7t (horror) - amount = el ertefa3
+const int ANIM_SLAM      = 12;  // bab el garage yetla3 bboto2 w yenzel fag2a (horror) - amount = el ertefa3
 
 // ===== El nour =====
 struct DirLight
@@ -37,19 +43,25 @@ struct PointLight
     bool on;
     bool flicker;     // beyrfrf lewa7do (el TV)
     bool showBulb;    // nersem cube soghayar makano (zay el lamp fel lab 5)
+    bool swing;       // lamba mit3alla2a b selk: fel horror btetmargah (w el nour ma3aha)
+    bool blinkInHorror; // fel horror tenawar w tetfy (fawanees el 3arabeya)
+    glm::vec3 anchor;   // makan el selk fel sa2f (lel lamba el btetmargah)
+    float swingLength;  // tool el selk
 };
 
 const int NR_POINT_LIGHTS = 4;   // lazem nafs el rakam elly fel lighting.fs
 
 // ===== Kol object fel scene: el model bta3o + makano + law interactive bey3mel eh =====
-// masalan el telephone: range 1.5 w lazem tebosloh b zawya a2al men 30 daraga
+// masalan el telephone: range 1.6 w lazem tebosloh b zawya a2al men 30 daraga
 struct SceneObject
 {
     std::string name;       // byeban fel HUD ("PRESS E: PHONE")
     std::string folder;     // el folder elly feh el model (ay .obj / .fbx / .gltf / .glb gowah)
-    glm::vec3 position;     // makan el ta7t bta3o (el ard elly 3aleha)
+    glm::vec3 position;     // makan el ta7t bta3o (el ard aw el tarabeeza elly 3aleha)
     float rotationY;        // el laffa (bel daraga): 0 = bayes na7yet +z
-    glm::vec3 size;         // (3ard, ertefa3, 3om2) bel metr: el model byetkabar le el ertefa3 da
+    float layX = 0.0f;      // nelef el model nafso 3ala x / z (masalan el sekeena wa2fa fel file -> nenayemha)
+    float layZ = 0.0f;
+    glm::vec3 size;         // (3ard, ertefa3, 3om2) bel metr: el model byetkabar le el ertefa3 da (2abl el layX/layZ)
     glm::vec3 color;        // lon el placeholder (law el model mesh mawgood)
     Model* model = nullptr;
 
@@ -67,13 +79,22 @@ struct SceneObject
     float animDuration = 3.0f;               // el 7araka bta5od 2ad eh
     glm::vec3 animTint = glm::vec3(1.0f);    // lono byet3'ayar le eh (1,1,1 = mafeesh)
     int   lightIndex = -1;                   // nour byenawar ma3ah (-1 = mafeesh)
+    bool  blinkLight = false;                // el nour beyrmesh (yenawar w yetfy) badal ma yenawar 3ala tool
+    int   triggerGroup = 0;                  // law > 0: E 3aleh bey7arak kol el objects elly fel group da (el maktaba -> el kotob)
+    int   group = 0;                         // el group bta3o (el kotob = 1)
+    float animDelay = 0.0f;                  // yestana 2ad eh (men 0 le 1) 2abl ma yebda2 (kol ketab wara el tany)
 
     // ===== El horror (bey3mel eh lewa7do) =====
     int   horrorType = ANIM_NONE;
     glm::vec3 horrorAxis = glm::vec3(0.0f, 1.0f, 0.0f);
     float horrorAmount = 0.0f;
     glm::vec3 horrorPivot = glm::vec3(0.0f);
-    bool  horrorOnly = false;                // byeban bas fel horror (Ghostface)
+    glm::vec3 horrorTint = glm::vec3(1.0f);  // lono beynabad le eh fel horror
+    bool  horrorOnly = false;                // byeban bas fel horror
+
+    // ===== Bybos 3aleek (el mask, el haykal) =====
+    int   watchPlayer = 0;          // 0 = la2, 1 = dayman, 2 = fel horror bas
+    float watchAngle = 0.0f;        // el zawya delwa2ty (btelef bboto2 na7yet el player)
 
     // ===== El 7ala delwa2ty =====
     bool  active = false;      // el interaction shaghala
@@ -133,6 +154,7 @@ SceneObject& addObject(Scene& scene, const std::string& name, const std::string&
     o.rotationY = rotationY;
     o.size = size;
     o.color = color;
+    o.watchAngle = rotationY;
     scene.objects.push_back(o);
     return scene.objects.back();
 }
@@ -182,14 +204,26 @@ void addFloor(Scene& scene, glm::vec3 center, float width, float depth, int text
 PointLight makePointLight(glm::vec3 position, glm::vec3 color, float intensity,
                           bool flicker, bool showBulb)
 {
-    PointLight p = { position, color, intensity, true, flicker, showBulb };
+    PointLight p;
+    p.position = position;
+    p.color = color;
+    p.intensity = intensity;
+    p.on = true;
+    p.flicker = flicker;
+    p.showBulb = showBulb;
+    p.swing = false;
+    p.blinkInHorror = false;
+    p.anchor = position;
+    p.swingLength = 0.0f;
     return p;
 }
 
 // ==========================================
-// Scene 1: beit Casey bel leil (salon + matba5)
+// Scene 1: beit Casey bel leil (el salon)
 // el ooda: x men -6 le 6, z men -5 le 5, el sa2f 3 metr
-// fel 7eta el wara feh shebak kebeer (Ghostface byeban barra fel horror)
+// fel 7eta el wara feh shebak kebeer
+// el TV 3al shmal, el kanaba odamo, el maktaba 3al yemeen, el bab w el shama3a 2odam
+// el interactions: el TV, el telephone, el maktaba (el kotob), el korsy el hazaz
 // ==========================================
 void buildHouse()
 {
@@ -197,8 +231,8 @@ void buildHouse()
     s.name = "SCENE 1: CASEY HOUSE";
     s.boundMin = glm::vec2(-5.6f, -4.6f);
     s.boundMax = glm::vec2(5.6f, 4.6f);
-    s.playerStart = glm::vec3(-1.0f, 0.0f, 3.0f);
-    s.startYaw = -90.0f;
+    s.playerStart = glm::vec3(1.0f, 0.0f, 3.2f);
+    s.startYaw = -110.0f;
     s.viewCenter = glm::vec3(0.0f, 1.5f, 0.0f);
     s.viewSize = glm::vec3(12.0f, 3.0f, 10.0f);
     s.skyColor = glm::vec3(0.02f, 0.03f, 0.06f);
@@ -222,81 +256,105 @@ void buildHouse()
     addWall(s, glm::vec3(-6.0f, 0.0f, 0.0f), 10.0f, 3.0f, 90.0f, TEX_WALLPAPER);  // shmal
     addWall(s, glm::vec3(6.0f, 0.0f, 0.0f), 10.0f, 3.0f, -90.0f, TEX_WALLPAPER);  // yemeen
 
-    // ===== El objects =====
-    // 1) El bab: byetfete7 (laffa 7awalen el mafasla)
-    SceneObject& door = addObject(s, "FRONT DOOR", "assets/house/door",
-                                  glm::vec3(3.0f, 0.0f, 4.95f), 180.0f, glm::vec3(1.0f, 2.1f, 0.08f),
+    // ===== El bab (el model feh el bab w el 7elya w mafto7 shwaya): fel horror 7ad byeTra2 3aleh =====
+    SceneObject& door = addObject(s, "FRONT DOOR", "assets/house/old_door",
+                                  glm::vec3(3.0f, 0.0f, 4.95f), 180.0f, glm::vec3(1.05f, 2.1f, 0.1f),
                                   glm::vec3(0.45f, 0.28f, 0.15f));
-    makeInteractive(door, 2.0f, 35.0f, 2.4f, 0.0f, 0.1f);
-    setInteraction(door, ANIM_ROTATE, glm::vec3(0.0f, 1.0f, 0.0f), 80.0f, glm::vec3(-0.5f, 0.0f, 0.0f));
-    setHorror(door, ANIM_ROTATE, glm::vec3(0.0f, 1.0f, 0.0f), 25.0f, glm::vec3(-0.5f, 0.0f, 0.0f));
+    setHorror(door, ANIM_SHAKE, glm::vec3(0.0f, 0.0f, 1.0f), 0.03f, glm::vec3(0.0f));
 
-    // 2) El telephone: byetrese3 w ye2a7mar (byerenn)
-    addObject(s, "SIDE TABLE", "assets/house/side_table",
-              glm::vec3(-2.5f, 0.0f, 2.3f), 0.0f, glm::vec3(0.5f, 0.6f, 0.5f), glm::vec3(0.35f, 0.22f, 0.12f));
-    SceneObject& phone = addObject(s, "PHONE", "assets/house/phone",
-                                   glm::vec3(-2.5f, 0.6f, 2.3f), -90.0f, glm::vec3(0.22f, 0.12f, 0.12f),
+    // ===== El TV fo2 el dresser (3al 7eta el shmal) =====
+    addObject(s, "DRESSER", "assets/house/side_table_dresser",
+              glm::vec3(-5.6f, 0.0f, 0.0f), 90.0f, glm::vec3(0.75f, 0.7f, 0.45f), glm::vec3(0.4f, 0.25f, 0.15f));
+
+    // 2) El TV: jump scare (alwan betnawar + el nour bta3o + el camera btetrese3)
+    SceneObject& tv = addObject(s, "TV", "assets/house/old_tv",
+                                glm::vec3(-5.6f, 0.7f, 0.0f), 90.0f, glm::vec3(0.8f, 0.55f, 0.5f),
+                                glm::vec3(0.15f, 0.15f, 0.15f));
+    makeInteractive(tv, 2.6f, 35.0f, 1.5f, 0.0f, 0.1f);
+    setInteraction(tv, ANIM_FLASH, glm::vec3(0.0f), 0.0f, glm::vec3(0.0f));
+    tv.animDuration = 2.5f;
+    tv.lightIndex = 1;
+
+    // ===== El kanaba bassa 3al TV w el tarabeeza fel nos =====
+    addObject(s, "SOFA", "assets/house/old_sofa",
+              glm::vec3(-2.0f, 0.0f, 0.0f), -90.0f, glm::vec3(2.0f, 0.95f, 0.9f), glm::vec3(0.5f, 0.12f, 0.12f));
+    addObject(s, "COFFEE TABLE", "assets/house/wooden_coffee_table",
+              glm::vec3(-3.6f, 0.0f, 0.0f), 0.0f, glm::vec3(0.7f, 0.5f, 0.7f), glm::vec3(0.55f, 0.38f, 0.2f));
+
+    // 3) El telephone 3al tarabeeza: byetrese3 w ye2a7mar (byerenn)
+    SceneObject& phone = addObject(s, "PHONE", "assets/house/vintage_telephone",
+                                   glm::vec3(-3.6f, 0.5f, 0.15f), 90.0f, glm::vec3(0.28f, 0.13f, 0.15f),
                                    glm::vec3(0.9f, 0.9f, 0.85f));
-    makeInteractive(phone, 1.6f, 30.0f, 0.75f, 0.0f, 0.3f);
+    makeInteractive(phone, 1.8f, 30.0f, 0.8f, 0.0f, 0.35f);
     setInteraction(phone, ANIM_SHAKE, glm::vec3(1.0f, 0.0f, 0.0f), 0.02f, glm::vec3(0.0f));
     phone.animTint = glm::vec3(1.0f, 0.2f, 0.2f);
     setHorror(phone, ANIM_SHAKE, glm::vec3(1.0f, 0.0f, 0.0f), 0.015f, glm::vec3(0.0f));
 
-    // 3) El lamba el wa2fa: el nour byenawar (point light 0)
-    SceneObject& lamp = addObject(s, "FLOOR LAMP", "assets/house/floor_lamp",
-                                  glm::vec3(-4.8f, 0.0f, 3.8f), 45.0f, glm::vec3(0.5f, 1.7f, 0.5f),
-                                  glm::vec3(0.9f, 0.85f, 0.6f));
-    makeInteractive(lamp, 1.8f, 35.0f, 1.8f, 0.0f, 0.4f);
-    setInteraction(lamp, ANIM_SWING, glm::vec3(1.0f, 0.0f, 0.0f), 4.0f, glm::vec3(0.0f));
-    lamp.animTint = glm::vec3(1.6f, 1.4f, 0.6f);
-    lamp.lightIndex = 0;
+    // El lamba el wa2fa gamb el kanaba (point light 0)
+    addObject(s, "FLOOR LAMP", "assets/house/floor_lamp",
+              glm::vec3(-2.0f, 0.0f, 1.7f), 0.0f, glm::vec3(0.45f, 1.7f, 0.45f), glm::vec3(0.9f, 0.85f, 0.6f));
 
-    // 4) El popcorn 3al botagaz: byekbar (scaling)
-    addObject(s, "STOVE", "assets/house/stove",
-              glm::vec3(4.8f, 0.0f, -4.35f), 0.0f, glm::vec3(0.8f, 0.9f, 0.7f), glm::vec3(0.8f, 0.8f, 0.8f));
-    SceneObject& pot = addObject(s, "POPCORN", "assets/house/popcorn_pot",
-                                 glm::vec3(4.8f, 0.9f, -4.35f), 0.0f, glm::vec3(0.35f, 0.25f, 0.35f),
-                                 glm::vec3(0.75f, 0.75f, 0.8f));
-    makeInteractive(pot, 1.8f, 35.0f, 1.0f, 0.0f, 0.45f);
-    setInteraction(pot, ANIM_SCALE, glm::vec3(0.0f), 0.8f, glm::vec3(0.0f));
-    setHorror(pot, ANIM_SCALE, glm::vec3(0.0f), 0.15f, glm::vec3(0.0f));
-
-    // ===== El ba2y (mesh interactive) =====
-    addObject(s, "SOFA", "assets/house/sofa",
-              glm::vec3(-2.6f, 0.0f, 0.5f), -90.0f, glm::vec3(2.0f, 0.9f, 0.9f), glm::vec3(0.5f, 0.12f, 0.12f));
-    addObject(s, "TV", "assets/house/tv",
-              glm::vec3(-5.5f, 0.0f, 0.5f), 90.0f, glm::vec3(1.2f, 1.2f, 0.5f), glm::vec3(0.15f, 0.15f, 0.15f));
-    addObject(s, "FRIDGE", "assets/house/fridge",
-              glm::vec3(3.5f, 0.0f, -4.4f), 0.0f, glm::vec3(0.8f, 1.8f, 0.7f), glm::vec3(0.9f, 0.9f, 0.92f));
-    addObject(s, "KITCHEN TABLE", "assets/house/kitchen_table",
-              glm::vec3(2.5f, 0.0f, -1.5f), 0.0f, glm::vec3(1.4f, 0.75f, 0.9f), glm::vec3(0.55f, 0.38f, 0.2f));
-    SceneObject& chair = addObject(s, "CHAIR", "assets/house/chair",
-                                   glm::vec3(2.5f, 0.0f, -0.6f), 180.0f, glm::vec3(0.5f, 0.95f, 0.5f),
+    // ===== 1) El korsy el hazaz fel rokn gamb el shebak: E -> byehtaz. fel horror byehtaz lewa7do =====
+    SceneObject& chair = addObject(s, "ROCKING CHAIR", "assets/house/rocking_chair",
+                                   glm::vec3(3.3f, 0.0f, -3.6f), -30.0f, glm::vec3(0.8f, 1.0f, 0.5f),
                                    glm::vec3(0.5f, 0.33f, 0.18f));
-    setHorror(chair, ANIM_SWING, glm::vec3(1.0f, 0.0f, 0.0f), 7.0f, glm::vec3(0.0f));   // betetmargah lewa7daha
-    addObject(s, "BOOKSHELF", "assets/house/bookshelf",
-              glm::vec3(5.7f, 0.0f, 2.0f), -90.0f, glm::vec3(1.0f, 1.9f, 0.35f), glm::vec3(0.4f, 0.25f, 0.12f));
+    makeInteractive(chair, 2.2f, 35.0f, 2.0f, 90.0f, 0.2f);
+    setInteraction(chair, ANIM_SWING, glm::vec3(1.0f, 0.0f, 0.0f), 14.0f, glm::vec3(0.0f));
+    setHorror(chair, ANIM_SWING, glm::vec3(1.0f, 0.0f, 0.0f), 9.0f, glm::vec3(0.0f));
 
-    // Ghostface barra el shebak: byeban bas fel horror w byemshy shmal w yemeen
-    SceneObject& ghost = addObject(s, "GHOSTFACE", "assets/house/ghostface",
-                                   glm::vec3(0.0f, 0.0f, -8.0f), 0.0f, glm::vec3(0.6f, 1.85f, 0.4f),
-                                   glm::vec3(0.05f, 0.05f, 0.05f));
-    ghost.horrorOnly = true;
-    setHorror(ghost, ANIM_TRANSLATE, glm::vec3(1.0f, 0.0f, 0.0f), 2.5f, glm::vec3(0.0f));
+    // ===== 4) El maktaba (3al 7eta el yemeen): E -> el kotob bto2a3 =====
+    SceneObject& shelf = addObject(s, "BOOKSHELF", "assets/house/dusty_old_bookshelf_free",
+                                   glm::vec3(5.75f, 0.0f, 0.5f), 90.0f, glm::vec3(0.9f, 2.0f, 0.38f),
+                                   glm::vec3(0.4f, 0.25f, 0.12f));
+    makeInteractive(shelf, 2.4f, 35.0f, 2.8f, 180.0f, -0.1f);   // el model wesho na7yet -z fa el camera 180
+    shelf.triggerGroup = 1;
+    shelf.animDuration = 4.0f;
+
+    // El kotob: nafs el model mettakarar (2 kawmat nayma fo2 el maktaba) - group 1
+    // { x (b3eed 3an el 7eta), ertefa3, z (3ala tool el maktaba), delay }
+    const float BOOKS[6][4] = {
+        { 5.70f, 2.00f, 0.25f, 0.00f },
+        { 5.70f, 2.03f, 0.27f, 0.08f },
+        { 5.70f, 2.06f, 0.24f, 0.16f },
+        { 5.70f, 2.00f, 0.72f, 0.04f },
+        { 5.70f, 2.03f, 0.70f, 0.12f },
+        { 5.70f, 2.06f, 0.73f, 0.20f },
+    };
+    for (int i = 0; i < 6; i++)
+    {
+        SceneObject& book = addObject(s, "BOOK", "assets/house/simple_book",
+                                      glm::vec3(BOOKS[i][0], BOOKS[i][1], BOOKS[i][2]), -90.0f + i * 7.0f,
+                                      glm::vec3(0.2f, 0.03f, 0.25f), glm::vec3(0.5f, 0.1f, 0.1f));
+        book.group = 1;
+        book.animType = ANIM_FALL;
+        book.animAmount = 0.45f;
+        book.animDelay = BOOKS[i][3];
+        book.animDuration = shelf.animDuration;
+        setHorror(book, ANIM_FALL, glm::vec3(0.0f), 0.45f, glm::vec3(0.0f));
+    }
+
+    // ===== El shama3a gamb el bab w el mask 3aleha: el mask bybos 3aleek wa7da wa7da =====
+    addObject(s, "COAT HANGER", "assets/house/coat_hanger",
+              glm::vec3(4.7f, 0.0f, 4.2f), 0.0f, glm::vec3(0.5f, 1.8f, 0.5f), glm::vec3(0.35f, 0.22f, 0.12f));
+    SceneObject& mask = addObject(s, "MASK", "assets/house/scream_mask",
+                                  glm::vec3(4.55f, 1.4f, 4.05f), 180.0f, glm::vec3(0.2f, 0.34f, 0.12f),
+                                  glm::vec3(0.95f, 0.95f, 0.95f));
+    mask.watchPlayer = 1;
+    setHorror(mask, ANIM_SHAKE, glm::vec3(1.0f, 0.0f, 0.0f), 0.01f, glm::vec3(0.0f));
 
     // ===== El nour =====
     s.moon.direction = glm::vec3(0.2f, -0.6f, 1.0f);   // gay men wara el beit (men el shebak)
     s.moon.color = glm::vec3(0.45f, 0.5f, 0.75f);
     s.moon.intensity = 0.75f;
 
-    s.points[0] = makePointLight(glm::vec3(-4.8f, 1.6f, 3.8f), glm::vec3(1.0f, 0.75f, 0.45f), 1.0f, false, false); // el lamba
-    s.points[1] = makePointLight(glm::vec3(-4.9f, 1.0f, 0.5f), glm::vec3(0.45f, 0.6f, 1.0f), 0.9f, true, false);   // el TV
-    s.points[2] = makePointLight(glm::vec3(3.5f, 2.8f, -2.5f), glm::vec3(0.9f, 0.85f, 0.7f), 0.6f, false, true);   // el matba5
-    s.points[3] = makePointLight(glm::vec3(2.5f, 2.3f, -6.5f), glm::vec3(1.0f, 0.55f, 0.2f), 0.9f, false, true);   // barra
+    s.points[0] = makePointLight(glm::vec3(-2.0f, 1.55f, 1.7f), glm::vec3(1.0f, 0.75f, 0.45f), 1.0f, false, false); // el lamba
+    s.points[1] = makePointLight(glm::vec3(-5.0f, 1.0f, 0.0f), glm::vec3(0.45f, 0.6f, 1.0f), 0.9f, true, false);    // el TV
+    s.points[2] = makePointLight(glm::vec3(2.5f, 2.8f, 0.5f), glm::vec3(0.9f, 0.85f, 0.7f), 0.5f, false, true);     // el sa2f
+    s.points[3] = makePointLight(glm::vec3(2.5f, 2.3f, -6.5f), glm::vec3(1.0f, 0.55f, 0.2f), 0.9f, false, true);    // barra
 }
 
 // ==========================================
-// Scene 2: el garage (el party)
+// Scene 2: el garage (makhba2 el 2atel)
 // el ooda: x men -5 le 5, z men -6 le 6, el sa2f 3.2 metr
 // el 7eta el 2odam feha bab el garage (lama yetfete7 el share3 byeban)
 // ==========================================
@@ -306,8 +364,8 @@ void buildGarage()
     s.name = "SCENE 2: THE GARAGE";
     s.boundMin = glm::vec2(-4.6f, -5.6f);
     s.boundMax = glm::vec2(4.6f, 5.6f);
-    s.playerStart = glm::vec3(-2.8f, 0.0f, 4.5f);
-    s.startYaw = -90.0f;
+    s.playerStart = glm::vec3(-2.6f, 0.0f, 4.5f);
+    s.startYaw = -80.0f;
     s.viewCenter = glm::vec3(0.0f, 1.6f, 0.0f);
     s.viewSize = glm::vec3(10.0f, 3.2f, 12.0f);
     s.skyColor = glm::vec3(0.03f, 0.02f, 0.04f);
@@ -324,63 +382,85 @@ void buildGarage()
     addWall(s, glm::vec3(-5.0f, 0.0f, 0.0f), 12.0f, 3.2f, 90.0f, TEX_BRICK);  // shmal
     addWall(s, glm::vec3(5.0f, 0.0f, 0.0f), 12.0f, 3.2f, -90.0f, TEX_BRICK);  // yemeen
 
-    // 1) Bab el garage: yetla3 fo2 (translation)
-    SceneObject& gdoor = addObject(s, "GARAGE DOOR", "assets/garage/garage_door",
-                                   glm::vec3(0.0f, 0.0f, 5.95f), 180.0f, glm::vec3(5.0f, 2.6f, 0.1f),
+    // ===== 1) Bab el garage: yetla3 fo2 (translation) =====
+    SceneObject& gdoor = addObject(s, "GARAGE DOOR", "assets/garage/garage_door_527",
+                                   glm::vec3(0.0f, 0.0f, 5.95f), 180.0f, glm::vec3(4.6f, 2.6f, 0.15f),
                                    glm::vec3(0.7f, 0.7f, 0.72f));
     makeInteractive(gdoor, 3.0f, 35.0f, 5.0f, 0.0f, 0.2f);
     setInteraction(gdoor, ANIM_TRANSLATE, glm::vec3(0.0f, 1.0f, 0.0f), 2.4f, glm::vec3(0.0f));
-    setHorror(gdoor, ANIM_SHAKE, glm::vec3(1.0f, 0.0f, 0.0f), 0.03f, glm::vec3(0.0f));
+    setHorror(gdoor, ANIM_SLAM, glm::vec3(0.0f, 1.0f, 0.0f), 0.6f, glm::vec3(0.0f));
 
-    // 2) El 3arabeya: tetrese3 (el motor) w te2a7mar w el fawanees tenawar (point light 2)
-    SceneObject& car = addObject(s, "CAR", "assets/garage/car",
-                                 glm::vec3(0.0f, 0.0f, 1.2f), 0.0f, glm::vec3(1.9f, 1.45f, 4.4f),
+    // ===== 2) El 3arabeya: el motor (btetrese3) + el fawanees beyrmeshoo (point light 2) =====
+    SceneObject& car = addObject(s, "CAR", "assets/garage/abandoned_car_bmw_e30_sedan_13.1_t",
+                                 glm::vec3(0.2f, 0.0f, 0.6f), 90.0f, glm::vec3(1.75f, 1.3f, 4.3f),
                                  glm::vec3(0.2f, 0.25f, 0.45f));
-    makeInteractive(car, 3.2f, 40.0f, 5.0f, 35.0f, 0.6f);
+    makeInteractive(car, 3.3f, 40.0f, 5.0f, 35.0f, 0.6f);
     setInteraction(car, ANIM_SHAKE, glm::vec3(0.0f, 1.0f, 0.0f), 0.015f, glm::vec3(0.0f));
-    car.animTint = glm::vec3(1.6f, 0.4f, 0.4f);
     car.lightIndex = 2;
+    car.blinkLight = true;
+    setHorror(car, ANIM_BOUNCE, glm::vec3(0.0f, 1.0f, 0.0f), 0.08f, glm::vec3(0.0f));
+    car.horrorTint = glm::vec3(1.5f, 0.45f, 0.45f);
 
-    // 3) El marwa7a fel sa2f: btlef laffat kamla (spin)
+    // ===== 3) El marwa7a fel sa2f: btlef laffat kamla =====
     SceneObject& fan = addObject(s, "CEILING FAN", "assets/garage/ceiling_fan",
-                                 glm::vec3(0.0f, 2.7f, -3.5f), 0.0f, glm::vec3(1.2f, 0.45f, 1.2f),
+                                 glm::vec3(0.0f, 2.85f, -3.2f), 0.0f, glm::vec3(1.4f, 0.35f, 1.4f),
                                  glm::vec3(0.6f, 0.5f, 0.4f));
-    makeInteractive(fan, 2.2f, 45.0f, 1.8f, 0.0f, -0.9f);
-    setInteraction(fan, ANIM_SPIN, glm::vec3(0.0f, 1.0f, 0.0f), 3.0f, glm::vec3(0.0f));
-    setHorror(fan, ANIM_SPIN, glm::vec3(0.0f, 1.0f, 0.0f), 0.5f, glm::vec3(0.0f));
+    makeInteractive(fan, 2.4f, 45.0f, 1.9f, 0.0f, -1.0f);
+    setInteraction(fan, ANIM_SPIN, glm::vec3(0.0f, 1.0f, 0.0f), 4.0f, glm::vec3(0.0f));
+    setHorror(fan, ANIM_SPIN, glm::vec3(0.0f, 1.0f, 0.0f), 0.6f, glm::vec3(0.0f));
 
-    // 4) Badlet Ghostface el mit3alla2a: btetmargah zay el bandool (swing 7awalen el shama3a fo2)
-    SceneObject& costume = addObject(s, "GHOSTFACE COSTUME", "assets/garage/costume",
-                                     glm::vec3(-4.7f, 0.9f, -2.0f), 90.0f, glm::vec3(0.6f, 1.6f, 0.3f),
-                                     glm::vec3(0.05f, 0.05f, 0.05f));
-    makeInteractive(costume, 2.0f, 35.0f, 2.0f, 0.0f, 0.2f);
-    setInteraction(costume, ANIM_SWING, glm::vec3(1.0f, 0.0f, 0.0f), 25.0f, glm::vec3(0.0f, 1.6f, 0.0f));
-    setHorror(costume, ANIM_SWING, glm::vec3(1.0f, 0.0f, 0.0f), 12.0f, glm::vec3(0.0f, 1.6f, 0.0f));
+    // ===== El workbench (3al yemeen) w 3aleh el sekeena w el TV =====
+    addObject(s, "WORKBENCH", "assets/garage/workbench_2_t",
+              glm::vec3(4.4f, 0.0f, -3.0f), -90.0f, glm::vec3(1.55f, 1.55f, 1.35f), glm::vec3(0.5f, 0.35f, 0.2f));
+
+    // 4) El sekeena: E -> nesheelha (tetla3 w telef w tenzel). fel horror btetrese3 lewa7daha
+    SceneObject& knife = addObject(s, "KNIFE", "assets/garage/butcher_knife_blood_1_t",
+                                   glm::vec3(4.25f, 0.92f, -2.55f), -90.0f, glm::vec3(0.18f, 0.38f, 0.02f),
+                                   glm::vec3(0.8f, 0.8f, 0.8f));
+    knife.layZ = 90.0f;   // el sekeena wa2fa fel file -> nenayemha 3al tarabeeza
+    makeInteractive(knife, 1.8f, 35.0f, 0.9f, 0.0f, 0.35f);
+    setInteraction(knife, ANIM_LIFT, glm::vec3(0.0f, 1.0f, 0.0f), 0.35f, glm::vec3(0.0f));
+    setHorror(knife, ANIM_SHAKE, glm::vec3(0.0f, 0.0f, 1.0f), 0.01f, glm::vec3(0.0f));
+
+    addObject(s, "OLD TV", "assets/garage/black_tv_2_t (1)",
+              glm::vec3(4.45f, 0.92f, -3.55f), -90.0f, glm::vec3(0.45f, 0.4f, 0.45f), glm::vec3(0.2f, 0.18f, 0.15f));
+
+    // ===== 5) El haykal fel rokn: E -> byenot 3aleek. fel horror byelef yebos 3aleek =====
+    SceneObject& skeleton = addObject(s, "SKELETON", "assets/garage/undead_skeleton_character_10_t",
+                                      glm::vec3(-4.2f, 0.0f, -1.5f), 90.0f, glm::vec3(0.8f, 1.8f, 0.6f),
+                                      glm::vec3(0.85f, 0.85f, 0.8f));
+    makeInteractive(skeleton, 2.4f, 35.0f, 2.2f, 0.0f, 0.0f);
+    setInteraction(skeleton, ANIM_LUNGE, glm::vec3(0.0f, 0.0f, 1.0f), 1.0f, glm::vec3(0.0f));
+    skeleton.animDuration = 2.0f;
+    skeleton.watchPlayer = 2;
 
     // ===== El ba2y =====
-    addObject(s, "WORKBENCH", "assets/garage/workbench",
-              glm::vec3(4.4f, 0.0f, -3.5f), -90.0f, glm::vec3(2.0f, 0.95f, 0.8f), glm::vec3(0.5f, 0.35f, 0.2f));
-    addObject(s, "OLD TV", "assets/garage/old_tv",
-              glm::vec3(4.5f, 0.95f, -3.9f), -90.0f, glm::vec3(0.6f, 0.5f, 0.5f), glm::vec3(0.2f, 0.18f, 0.15f));
-    addObject(s, "TOOL SHELF", "assets/garage/tool_shelf",
-              glm::vec3(4.6f, 0.0f, 1.5f), -90.0f, glm::vec3(1.5f, 2.0f, 0.5f), glm::vec3(0.35f, 0.35f, 0.4f));
-    addObject(s, "COOLER", "assets/garage/cooler",
-              glm::vec3(-4.0f, 0.0f, 3.5f), 90.0f, glm::vec3(0.7f, 0.5f, 0.45f), glm::vec3(0.2f, 0.4f, 0.8f));
-    addObject(s, "TRASH BIN", "assets/garage/trash_bin",
-              glm::vec3(-4.3f, 0.0f, 5.0f), 0.0f, glm::vec3(0.5f, 0.9f, 0.5f), glm::vec3(0.25f, 0.3f, 0.25f));
-    addObject(s, "TIRES", "assets/garage/tires",
-              glm::vec3(-4.1f, 0.0f, -4.9f), 0.0f, glm::vec3(0.7f, 0.8f, 0.7f), glm::vec3(0.1f, 0.1f, 0.1f));
-    addObject(s, "LADDER", "assets/garage/ladder",
-              glm::vec3(2.0f, 0.0f, -5.8f), 0.0f, glm::vec3(0.6f, 2.4f, 0.2f), glm::vec3(0.7f, 0.6f, 0.3f));
+    addObject(s, "METAL SHELF", "assets/garage/metal_shelf_2_t",
+              glm::vec3(4.6f, 0.0f, 1.8f), -90.0f, glm::vec3(0.6f, 2.0f, 1.0f), glm::vec3(0.35f, 0.35f, 0.4f));
+    SceneObject& fridge = addObject(s, "FRIDGE", "assets/garage/refrigerator_2_t",
+                                    glm::vec3(-3.4f, 0.0f, -5.5f), 0.0f, glm::vec3(0.9f, 1.8f, 0.8f),
+                                    glm::vec3(0.9f, 0.9f, 0.92f));
+    setHorror(fridge, ANIM_SHAKE, glm::vec3(1.0f, 0.0f, 0.0f), 0.02f, glm::vec3(0.0f));   // 7aga gowa 3ayza tetla3
+    addObject(s, "TIRES", "assets/garage/old_dirty_stacked_tires_pbr_textures_free_2,5_t",
+              glm::vec3(-4.2f, 0.0f, 2.2f), 0.0f, glm::vec3(0.8f, 1.0f, 0.8f), glm::vec3(0.1f, 0.1f, 0.1f));
+    addObject(s, "TRASH BIN", "assets/garage/trash_can__garbage_can__1_t",
+              glm::vec3(-4.3f, 0.0f, 5.0f), 0.0f, glm::vec3(0.6f, 0.9f, 0.6f), glm::vec3(0.25f, 0.3f, 0.25f));
+    addObject(s, "LADDER", "assets/garage/old_wooden_ladder_3_t",
+              glm::vec3(1.6f, 0.0f, -5.6f), 0.0f, glm::vec3(0.6f, 2.2f, 0.3f), glm::vec3(0.7f, 0.6f, 0.3f));
 
     // ===== El nour =====
     s.moon.direction = glm::vec3(-0.2f, -0.8f, -0.6f);
     s.moon.color = glm::vec3(0.4f, 0.45f, 0.7f);
     s.moon.intensity = 0.65f;
 
-    s.points[0] = makePointLight(glm::vec3(0.0f, 2.9f, 0.5f), glm::vec3(1.0f, 0.85f, 0.6f), 1.0f, false, true);  // el lamba fel sa2f
-    s.points[1] = makePointLight(glm::vec3(3.9f, 1.3f, -3.9f), glm::vec3(0.45f, 0.6f, 1.0f), 0.8f, true, false); // el TV el adeem
-    s.points[2] = makePointLight(glm::vec3(0.0f, 0.7f, 3.8f), glm::vec3(1.0f, 1.0f, 0.85f), 0.0f, false, false); // fawanees el 3arabeya (ma2foola)
+    // El lamba el mit3alla2a fel sa2f: fel horror btetmargah w el nour byet7arak ma3aha
+    s.points[0] = makePointLight(glm::vec3(0.0f, 2.5f, 1.5f), glm::vec3(1.0f, 0.85f, 0.6f), 1.1f, false, true);
+    s.points[0].swing = true;
+    s.points[0].anchor = glm::vec3(0.0f, 3.2f, 1.5f);
+    s.points[0].swingLength = 0.7f;
+    s.points[1] = makePointLight(glm::vec3(3.9f, 1.4f, -3.55f), glm::vec3(0.45f, 0.6f, 1.0f), 0.8f, true, false); // el TV
+    s.points[2] = makePointLight(glm::vec3(0.2f, 0.7f, 3.3f), glm::vec3(1.0f, 1.0f, 0.85f), 0.0f, false, false);  // fawanees el 3arabeya
+    s.points[2].blinkInHorror = true;
     s.points[3] = makePointLight(glm::vec3(3.0f, 3.0f, 10.0f), glm::vec3(1.0f, 0.55f, 0.2f), 1.0f, false, true); // 3amood el share3
 }
 
@@ -416,19 +496,33 @@ std::string findModelFile(const std::string& folder)
 }
 
 // Nload kol el models (law folder fady: el model "loaded = false" w byetrsem placeholder)
+// law nafs el folder metkarar (el kotob) nload el model marra wa7da w kolohom yesta3meloh
 void loadSceneModels()
 {
+    std::vector<std::string> loadedFolders;
+    std::vector<Model*> loadedModels;
+
     for (int i = 0; i < SCENE_COUNT; i++)
     {
         for (int j = 0; j < (int)g_scenes[i].objects.size(); j++)
         {
             SceneObject& o = g_scenes[i].objects[j];
-            std::string path = findModelFile(o.folder);
 
+            for (int k = 0; k < (int)loadedFolders.size(); k++)
+            {
+                if (loadedFolders[k] == o.folder)
+                    o.model = loadedModels[k];
+            }
+            if (o.model)
+                continue;
+
+            std::string path = findModelFile(o.folder);
             if (path == "")
                 std::cout << "No model in " << o.folder << " (drawing a placeholder box)" << std::endl;
 
             o.model = new Model(path);
+            loadedFolders.push_back(o.folder);
+            loadedModels.push_back(o.model);
         }
     }
 }

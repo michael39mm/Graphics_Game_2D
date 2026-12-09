@@ -24,30 +24,45 @@ const glm::vec3 PLAYER_COLOR = glm::vec3(0.75f, 0.55f, 0.45f);
 // model mawgood: nkabaro le el ertefa3 elly 3ayzeeno w n7ot ta7to 3al ard
 // masalan sofa.obj ertefa3ha 90 (cm) w e7na 3ayzeen 0.9 metr -> scale 0.01
 // mesh mawgood: cube (placeholder) b el size
-glm::mat4 buildModelMatrix(Model* model, glm::vec3 position, float rotationY, glm::vec3 size, glm::mat4 anim)
+// layX / layZ: nelef el model nafso (masalan el sekeena wa2fa fel file -> nenayemha)
+//   ba3d el laffa ne7seb el 8 arkan bta3et el box tany 3ashan el ta7t yefdal 3al ard
+glm::mat4 buildModelMatrix(Model* model, glm::vec3 position, float rotationY, glm::vec3 size, glm::mat4 anim,
+                           float layX, float layZ)
 {
     glm::mat4 m = glm::mat4(1.0f);
     m = glm::translate(m, position);
     m = glm::rotate(m, glm::radians(rotationY), WORLD_UP);
     m = m * anim;
 
+    // El box el asly: el model (boxMin / boxMax) aw el cube (-0.5 le 0.5)
+    glm::vec3 boxMin(-0.5f), boxMax(0.5f);
+    glm::vec3 scale = size;
     if (model && model->loaded)
     {
-        float modelHeight = model->boxMax.y - model->boxMin.y;
-        float s = (modelHeight > 0.0001f) ? size.y / modelHeight : 1.0f;
-        glm::vec3 bottomCenter((model->boxMin.x + model->boxMax.x) * 0.5f, model->boxMin.y,
-                               (model->boxMin.z + model->boxMax.z) * 0.5f);
-
-        m = glm::scale(m, glm::vec3(s));
-        m = glm::translate(m, -bottomCenter);
+        boxMin = model->boxMin;
+        boxMax = model->boxMax;
+        float modelHeight = boxMax.y - boxMin.y;
+        scale = glm::vec3((modelHeight > 0.0001f) ? size.y / modelHeight : 1.0f);
     }
-    else
+
+    // inner = laffa * scale * (nos el box yeb2a 3and 0)
+    glm::mat4 inner = glm::mat4(1.0f);
+    inner = glm::rotate(inner, glm::radians(layX), glm::vec3(1.0f, 0.0f, 0.0f));
+    inner = glm::rotate(inner, glm::radians(layZ), glm::vec3(0.0f, 0.0f, 1.0f));
+    inner = glm::scale(inner, scale);
+    inner = glm::translate(inner, -(boxMin + boxMax) * 0.5f);
+
+    // El 8 arkan ba3d el inner: a2al y (3ashan n7oto 3al ard)
+    float minY = 1e9f;
+    for (int i = 0; i < 8; i++)
     {
-        m = glm::scale(m, size);
-        m = glm::translate(m, glm::vec3(0.0f, 0.5f, 0.0f));   // el cube men -0.5 -> nerfa3o yeb2a 3al ard
+        glm::vec3 corner((i & 1) ? boxMax.x : boxMin.x, (i & 2) ? boxMax.y : boxMin.y, (i & 4) ? boxMax.z : boxMin.z);
+        glm::vec4 c = inner * glm::vec4(corner, 1.0f);
+        minY = std::min(minY, c.y);
     }
 
-    return m;
+    m = glm::translate(m, glm::vec3(0.0f, -minY, 0.0f));
+    return m * inner;
 }
 
 // Nersem model (aw el placeholder makano)
@@ -78,7 +93,9 @@ void drawObjects()
         if (o.horrorOnly && !g_horror)
             continue;
 
-        glm::mat4 m = buildModelMatrix(o.model, o.position, o.rotationY, o.size, getObjectAnimMatrix(o));
+        float rotation = (o.watchPlayer != 0) ? o.watchAngle : o.rotationY;   // el mask byelef na7yetak
+        glm::mat4 m = buildModelMatrix(o.model, o.position, rotation, o.size, getObjectAnimMatrix(o),
+                                       o.layX, o.layZ);
         drawModelOrBox(o.model, m, o.color, getObjectTint(o));
     }
 }
@@ -92,7 +109,8 @@ void drawPlayer()
     if (firstPersonView || g_interactState != INTERACT_NONE)
         return;
 
-    glm::mat4 m = buildModelMatrix(g_playerModel, g_playerPos, 90.0f - g_yaw, PLAYER_SIZE, glm::mat4(1.0f));
+    glm::mat4 m = buildModelMatrix(g_playerModel, g_playerPos, 90.0f - g_yaw, PLAYER_SIZE, glm::mat4(1.0f),
+                                   0.0f, 0.0f);
     drawModelOrBox(g_playerModel, m, PLAYER_COLOR, glm::vec3(1.0f));
 }
 
@@ -149,6 +167,20 @@ void drawLightBulbs()
 
         glBindVertexArray(g_cube.vao);
         glDrawArrays(GL_TRIANGLES, 0, g_cube.vertexCount);
+
+        // El selk bta3 el lamba el mit3alla2a: cube rafee3 men el sa2f lel lamba
+        // theta = el mayl, w el cube by2ef 3ala y fa nelefo 3ala z b theta
+        if (p.swing)
+        {
+            glm::vec3 d = p.position - p.anchor;
+            float theta = atan2(d.x, -d.y);
+            glm::mat4 cord = glm::translate(glm::mat4(1.0f), (p.anchor + p.position) * 0.5f);
+            cord = glm::rotate(cord, theta, glm::vec3(0.0f, 0.0f, 1.0f));
+            cord = glm::scale(cord, glm::vec3(0.02f, glm::length(d), 0.02f));
+            g_lampShader->setMat4("model", cord);
+            g_lampShader->setVec3("u_Color", glm::vec3(0.05f));
+            glDrawArrays(GL_TRIANGLES, 0, g_cube.vertexCount);
+        }
     }
     glBindVertexArray(0);
 }

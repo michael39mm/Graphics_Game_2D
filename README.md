@@ -60,14 +60,30 @@ You can also click the 4 buttons on screen with the mouse.
 | `render.h` | drawing everything |
 | `shaders/` | lighting (lab 5), lamp, hud |
 
-## The interactions (4 in each scene, each with its own range, angle and camera)
-| Scene | Object | Motion |
-|---|---|---|
-| House | Front door | rotation around the hinge |
-| House | Phone | shake + turns red |
-| House | Floor lamp | swing + point light turns on |
-| House | Popcorn pot | scaling |
-| Garage | Garage door | translation up |
-| Garage | Car | shake + turns red + headlights |
-| Garage | Ceiling fan | full spins |
-| Garage | Ghostface costume | pendulum swing |
+## The interactions (press E when you are close enough and facing the object)
+| Scene | Object | What happens | Motion |
+|---|---|---|---|
+| House | TV | jump scare: the screen flashes colors, its light floods the room, the camera shakes | color + light |
+| House | Phone | rings: vibrates and turns red | shake + color |
+| House | Bookshelf | the books on top fall to the floor one after another, then float back | fall (group) |
+| House | Rocking chair | rocks back and forth | swing |
+| Garage | Knife | you "pick it up": it lifts, turns to show the blade, then goes back | lift + rotation |
+| Garage | Garage door | goes up (the street shows) and comes down | translation |
+| Garage | Car | the engine starts (shakes) and the headlights blink | shake + light |
+| Garage | Ceiling fan | spins full turns | spin |
+| Garage | Skeleton | lunges at you, then goes back | fast translation |
+
+## Horror mode (H)
+- **House:** the mask on the coat hanger turns faster to watch you and shakes, someone bangs on the front door,
+  the books fall by themselves, the rocking chair rocks, the phone vibrates, the lights flicker red.
+- **Garage:** the ceiling bulb swings and its light moves with it, the car bounces with its lights blinking red,
+  the garage door creeps up and slams down, the fridge shakes, the knife rattles, the skeleton turns to watch you,
+  the fan spins.
+- Both: the camera shakes and the fog gets thicker.
+
+The mask on the coat hanger always turns slowly toward the player, even outside horror mode.
+
+## Models
+Every model's folder is set in `scene.h` (`buildHouse` / `buildGarage`). Textures were shrunk to 1024 px
+so the game loads fast. Unused folders: `kitchen_knife_1_t`, `low_poly_butcher_knife_1_t`, `barbershop_roll_up_door`,
+`old_table_1_t`, `table_3_t`, `white_retro_computer_2.5_t` (safe to delete).

@@ -55,8 +55,31 @@ float pointIntensity(const PointLight& p, int index)
         intensity *= tvFlicker();
 
     intensity += g_lightBoost[index];
+
+    // Fel horror: fawanees el 3arabeya tenawar w tetfy lewa7daha
+    if (g_horror && p.blinkInHorror && sin(g_horrorTime * 7.0f) > 0.3f)
+        intensity += 1.8f;
+
     intensity *= getHorrorFlicker();
     return intensity;
+}
+
+// El lamba el mit3alla2a: fel horror btetmargah zay el bandool (35 daraga) w el nour byet7arak ma3aha
+// el zawya theta -> el makan = anchor + (sin(theta) * L, -cos(theta) * L, 0)
+// masalan theta = 0 -> ta7t el anchor bel zabt, theta = 35 -> ma2looba le el yemeen
+void updateLights()
+{
+    Scene& s = currentScene();
+
+    for (int i = 0; i < NR_POINT_LIGHTS; i++)
+    {
+        PointLight& p = s.points[i];
+        if (!p.swing)
+            continue;
+
+        float theta = g_horror ? glm::radians(35.0f * sin(g_horrorTime * 2.2f)) : 0.0f;
+        p.position = p.anchor + glm::vec3(sin(theta) * p.swingLength, -cos(theta) * p.swingLength, 0.0f);
+    }
 }
 
 // El kashaf: men el player (sader) w bayes zay el camera
@@ -89,7 +112,7 @@ void applyLights(Shader& shader)
     {
         const PointLight& p = s.points[i];
         float intensity = pointIntensity(p, i);
-        glm::vec3 color = applyHorrorColor(p.color) * intensity;
+        glm::vec3 color = applyHorrorColor(p.color * g_lightTint[i]) * intensity;
 
         std::string base = "pointLights[" + std::to_string(i) + "].";
         shader.setVec3(base + "position", p.position);
