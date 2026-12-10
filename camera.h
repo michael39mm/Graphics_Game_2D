@@ -217,6 +217,7 @@ void computeCamera()
     target += shake * 0.5f;
 
     g_cameraPos = eye;
+    g_viewDir = glm::normalize(target - eye);
     g_view = glm::lookAt(eye, target, up);
 }
 

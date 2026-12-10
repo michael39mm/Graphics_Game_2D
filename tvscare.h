@@ -199,7 +199,8 @@ bool getTvMask(glm::vec3& position, float& rotationY, float& height)
     {
         // Men el shasha le 2odam el camera bel zabt (smoothStep 3ashan yebda2 bate2 w yesra3)
         t = smoothStep((t - TV_RUSH_START) / TV_RUSH_TIME);
-        glm::vec3 target = g_cameraPos + g_cameraFront * 0.45f - glm::vec3(0.0f, 0.25f, 0.0f);
+        // g_viewDir = el camera bassa fein delwa2ty (fel interaction mesh g_cameraFront bta3 el player)
+        glm::vec3 target = g_cameraPos + g_viewDir * 0.45f - glm::vec3(0.0f, 0.25f, 0.0f);
         position = glm::mix(start, target, t);
         height = glm::mix(startHeight, 0.5f, t);
 

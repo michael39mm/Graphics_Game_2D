@@ -60,6 +60,7 @@ const float FOV = 60.0f;
 const float NEAR_PLANE = 0.05f;
 const float FAR_PLANE = 100.0f;
 
+glm::vec3 g_viewDir = glm::vec3(0.0f, 0.0f, -1.0f);   // el camera bassa fein bel zabt (7atta fel interaction)
 glm::mat4 g_view = glm::mat4(1.0f);
 glm::mat4 g_projection = glm::mat4(1.0f);
 

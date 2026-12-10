@@ -415,7 +415,7 @@ void buildGarage()
 
     // ===== El workbench (3al yemeen) w 3aleh el sekeena w el TV =====
     addObject(s, "WORKBENCH", "assets/garage/workbench_2_t",
-              glm::vec3(4.4f, 0.0f, -3.0f), -90.0f, glm::vec3(1.55f, 1.55f, 1.35f), glm::vec3(0.5f, 0.35f, 0.2f));
+              glm::vec3(4.3f, 0.0f, -3.0f), -90.0f, glm::vec3(1.55f, 1.55f, 1.35f), glm::vec3(0.5f, 0.35f, 0.2f));
 
     // 4) El sekeena: E -> nesheelha (tetla3 w telef w tenzel). fel horror btetrese3 lewa7daha
     SceneObject& knife = addObject(s, "KNIFE", "assets/garage/butcher_knife_blood_1_t",
@@ -440,7 +440,7 @@ void buildGarage()
 
     // ===== El ba2y =====
     addObject(s, "METAL SHELF", "assets/garage/metal_shelf_2_t",
-              glm::vec3(4.6f, 0.0f, 1.8f), -90.0f, glm::vec3(0.6f, 2.0f, 1.0f), glm::vec3(0.35f, 0.35f, 0.4f));
+              glm::vec3(4.48f, 0.0f, 1.8f), -90.0f, glm::vec3(0.6f, 2.0f, 1.0f), glm::vec3(0.35f, 0.35f, 0.4f));   // 3om2o ~1 metr: nosso 0.5 b3eed 3an el 7eta
     SceneObject& fridge = addObject(s, "FRIDGE", "assets/garage/refrigerator_2_t",
                                     glm::vec3(-3.4f, 0.0f, -5.5f), 0.0f, glm::vec3(0.9f, 1.8f, 0.8f),
                                     glm::vec3(0.9f, 0.9f, 0.92f));
@@ -450,7 +450,7 @@ void buildGarage()
     addObject(s, "TRASH BIN", "assets/garage/trash_can__garbage_can__1_t",
               glm::vec3(-4.3f, 0.0f, 5.0f), 0.0f, glm::vec3(0.6f, 0.9f, 0.6f), glm::vec3(0.25f, 0.3f, 0.25f));
     addObject(s, "LADDER", "assets/garage/old_wooden_ladder_3_t",
-              glm::vec3(1.6f, 0.0f, -5.6f), 0.0f, glm::vec3(0.6f, 2.2f, 0.3f), glm::vec3(0.7f, 0.6f, 0.3f));
+              glm::vec3(1.6f, 0.0f, -5.26f), 0.0f, glm::vec3(0.6f, 2.2f, 0.3f), glm::vec3(0.7f, 0.6f, 0.3f));   // mayla: 3om2-ha ~1.4 metr
 
     // ===== El nour =====
     s.moon.direction = glm::vec3(-0.2f, -0.8f, -0.6f);
