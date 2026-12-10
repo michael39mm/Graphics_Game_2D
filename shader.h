@@ -18,11 +18,17 @@
 // Ndawar 3al file fel folder el 7aly w el folders elly fo2eh
 // 3ashan Visual Studio aw el build folder momken yeshaghal el game men makan tany
 // masalan "shaders/lighting.vs" -> yegarab "shaders/..." ba3d "../shaders/..." ba3d "../../shaders/..."
+// PROJECT_DIR: el CMake byeb3at makan el project (el folder elly feh main.cpp) w e7na bnebny
+// fa el game yela2y el shaders w el assets men ay makan (7atta law el build folder barra el project)
+#ifndef PROJECT_DIR
+#define PROJECT_DIR ""
+#endif
+
 inline std::string findFile(const std::string& path)
 {
-    const char* prefixes[] = { "", "../", "../../", "../../../" };
+    const char* prefixes[] = { "", "../", "../../", "../../../", PROJECT_DIR };
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < 5; i++)
     {
         std::string full = std::string(prefixes[i]) + path;
         std::ifstream test(full);

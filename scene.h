@@ -468,10 +468,10 @@ void buildGarage()
 // 3ashan t7ot el model fel folder bas men 3'er ma t3'ayar el code
 std::string findModelFile(const std::string& folder)
 {
-    const char* prefixes[] = { "", "../", "../../", "../../../" };
+    const char* prefixes[] = { "", "../", "../../", "../../../", PROJECT_DIR };
     const char* extensions[] = { ".glb", ".gltf", ".fbx", ".obj", ".dae", ".3ds" };
 
-    for (int p = 0; p < 4; p++)
+    for (int p = 0; p < 5; p++)
     {
         std::string dir = std::string(prefixes[p]) + folder;
         std::error_code ec;

@@ -52,6 +52,9 @@ add_executable(Scream3D
 )
 
 target_include_directories(Scream3D PRIVATE external/glad/include ${CMAKE_SOURCE_DIR})
+
+# Makan el project (3ashan el game yela2y shaders/ w assets/ men ay folder yeshta3'al meno)
+target_compile_definitions(Scream3D PRIVATE PROJECT_DIR="${CMAKE_SOURCE_DIR}/")
 target_link_libraries(Scream3D PRIVATE glfw glm::glm assimp OpenGL::GL)
 
 # 3ashan el .exe yeshta3'al men 3'er ma ydawar 3ala dlls bta3et el compiler

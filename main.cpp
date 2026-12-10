@@ -260,7 +260,7 @@ int main()
     loadSceneTextures();
     buildScenes();
     loadSceneModels();
-    g_playerModel = new Model(findModelFile("assets/player"));
+    g_playerModel = new Model(findModelFile("assets/player"), "floor");   // el model gay ma3ah ard mdawara: mesh 3ayzeenha
 
     for (int i = 0; i < SCENE_COUNT; i++)
     {

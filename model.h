@@ -52,14 +52,16 @@ inline unsigned int textureFromData(unsigned char* data, int width, int height, 
 }
 
 // Texture men file (law mesh mawgood nraga3 0)
+// dayman neTlob 4 channels (RGBA): sowar ba3d el models feha channel wa7da aw 2 (masalan ramady + shafafeya)
+// w lw sebnaha zay ma heya el GPU momken ye2ra ba3d el sora w el game ye2fel
 inline unsigned int textureFromFile(const std::string& fullPath)
 {
     int width, height, nrComponents;
-    unsigned char* data = stbi_load(fullPath.c_str(), &width, &height, &nrComponents, 0);
+    unsigned char* data = stbi_load(fullPath.c_str(), &width, &height, &nrComponents, 4);
     if (!data)
         return 0;
 
-    unsigned int id = textureFromData(data, width, height, nrComponents);
+    unsigned int id = textureFromData(data, width, height, 4);
     stbi_image_free(data);
     return id;
 }
@@ -79,8 +81,10 @@ public:
     {
     }
 
-    Model(const std::string& path)
+    // skipName: law fe 7etta esmaha feh el kelma di mantersemhash (masalan el ard elly gaya ma3 el player)
+    Model(const std::string& path, const std::string& skipName = "")
     {
+        this->skipName = skipName;
         loadModel(path);
     }
 
@@ -92,6 +96,7 @@ public:
 
 private:
     const aiScene* scene = nullptr;
+    std::string skipName;
 
     void loadModel(const std::string& path)
     {
@@ -127,6 +132,8 @@ private:
         for (unsigned int i = 0; i < node->mNumMeshes; i++)
         {
             aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
+            if (skipName != "" && std::string(mesh->mName.C_Str()).find(skipName) != std::string::npos)
+                continue;
             meshes.push_back(processMesh(mesh));
         }
 
@@ -242,16 +249,16 @@ private:
 
             if (embedded->mHeight == 0)   // sora compressed (png/jpg) gowa el file
                 data = stbi_load_from_memory((unsigned char*)embedded->pcData, embedded->mWidth,
-                                             &width, &height, &nrComponents, 0);
+                                             &width, &height, &nrComponents, 4);
             else                          // pixels 3adeya (BGRA)
                 data = stbi_load_from_memory((unsigned char*)embedded->pcData,
                                              embedded->mWidth * embedded->mHeight * 4,
-                                             &width, &height, &nrComponents, 0);
+                                             &width, &height, &nrComponents, 4);
 
             if (!data)
                 return 0;
 
-            unsigned int id = textureFromData(data, width, height, nrComponents);
+            unsigned int id = textureFromData(data, width, height, 4);
             stbi_image_free(data);
             return id;
         }
