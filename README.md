@@ -64,9 +64,9 @@ You can also click the 4 buttons on screen with the mouse.
 ## The interactions (press E when you are close enough and facing the object)
 | Scene | Object | What happens | Motion |
 |---|---|---|---|
-| House | TV | the screen slowly changes colors and says LOOK BEHIND YOU. Look away, then back: the Scream mask is on the screen and rushes at your face. Then the TV goes back to normal | color + light + translation |
+| House | TV | the screen slowly changes colors and says LOOK BEHIND YOU, the camera turns around (nothing there), turns back, and the Scream mask rushes out of the screen at your face; then the TV is back to normal | color + light + camera turn + translation |
 | House | Phone | rings: vibrates and turns red | shake + color |
-| House | Bookshelf | the books on top fall to the floor one after another and stay there; they are back on the shelf once you look away | fall (group) |
+| House | Bookshelf | the books on top fall to the floor one after another; when the interaction ends they are back on the shelf | fall (group) |
 | House | Rocking chair | rocks forward and backward | swing |
 | Garage | Knife | you "pick it up": it lifts, turns to show the blade, then goes back | lift + rotation |
 | Garage | Garage door | goes up (the street shows) and comes down | translation |

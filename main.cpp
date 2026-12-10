@@ -73,7 +73,6 @@ void switchScene(int scene)
         return;
 
     cancelInteraction();
-    resetTvScare();
 
     g_savedPos[g_currentScene] = g_playerPos;
     g_savedYaw[g_currentScene] = g_yaw;

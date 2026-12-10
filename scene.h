@@ -274,7 +274,7 @@ void buildHouse()
                                 glm::vec3(0.15f, 0.15f, 0.15f));
     makeInteractive(tv, 2.6f, 35.0f, 1.5f, 0.0f, 0.1f);
     setInteraction(tv, ANIM_FLASH, glm::vec3(0.0f), 0.0f, glm::vec3(0.0f));
-    tv.animDuration = 4.0f;
+    tv.animDuration = 5.6f;   // nafs TV_TOTAL fel tvscare.h (el 4 marahel kolaha)
     tv.lightIndex = 1;
 
     // ===== El kanaba bassa 3al TV w el tarabeeza fel nos =====
@@ -305,8 +305,8 @@ void buildHouse()
     setInteraction(chair, ANIM_SWING, glm::vec3(0.0f, 0.0f, 1.0f), 14.0f, glm::vec3(0.0f));
     setHorror(chair, ANIM_SWING, glm::vec3(0.0f, 0.0f, 1.0f), 9.0f, glm::vec3(0.0f));
 
-    // ===== 4) El maktaba (3al 7eta el yemeen): E -> el kotob bto2a3 w tefdal 3al ard =====
-    // btrga3 makanha lama tbos b3eed 3an el maktaba (tlef w terga3 tla2eeha mtrattaba)
+    // ===== 4) El maktaba (3al 7eta el yemeen): E -> el kotob bto2a3 3al ard =====
+    // w lama el interaction ye5las btrga3 makanha 3ala tool
     SceneObject& shelf = addObject(s, "BOOKSHELF", "assets/house/dusty_old_bookshelf_free",
                                    glm::vec3(5.75f, 0.0f, 0.5f), 90.0f, glm::vec3(0.9f, 2.0f, 0.38f),
                                    glm::vec3(0.4f, 0.25f, 0.12f));

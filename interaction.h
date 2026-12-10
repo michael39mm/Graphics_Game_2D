@@ -127,7 +127,7 @@ void startInteraction()
 
 // El objects elly fel group (masalan el maktaba -> kol el kotob) yeb2o shaghaleen ma3ah
 // active = shaghal wala la2, time = ba2alo 2ad eh
-// lama el interaction ye5las el kotob btefdal we2'3a (fallen) mesh btrga3
+// lama el interaction ye5las el kotob btrga3 makanha 3ala tool (el object lazem yerga3 zay ma kan)
 void setGroupActive(int group, bool active, float time)
 {
     if (group == 0)
@@ -138,9 +138,8 @@ void setGroupActive(int group, bool active, float time)
     {
         if (s.objects[i].group == group)
         {
-            if (s.objects[i].active && !active && s.objects[i].animType == ANIM_FALL)
-                s.objects[i].fallen = true;
-
+            s.objects[i].fallen = false;
+            s.objects[i].horrorFall = -1.0f;
             s.objects[i].active = active;
             s.objects[i].animTime = active ? time : 0.0f;
         }
@@ -271,8 +270,8 @@ float fallProgress(float p, float delay)
     return q * q;
 }
 
-// El kotob el we2'3a btrga3 makanha lama el player ybos b3eed 3an el maktaba (aktar men 110 daraga)
-// fel horror: lama ybos 3al maktaba tany el kotob bto2a3 lewa7daha (wa7ed wara el tany)
+// Fel horror: lama el player ybos 3al maktaba el kotob bto2a3 lewa7daha (wa7ed wara el tany) w tefdal 3al ard
+// w btrga3 makanha lama ybos b3eed 3an el maktaba (aktar men 110 daraga)
 void updateBooks()
 {
     Scene& s = currentScene();

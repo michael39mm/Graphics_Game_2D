@@ -13,6 +13,7 @@
 #include "scene.h"
 #include "horror.h"
 #include "interaction.h"
+#include "tvscare.h"
 
 // Nafs el lab: men yaw w pitch ne7seb front, w ba3den right w up b cross
 void updateCameraVectors()
@@ -174,6 +175,15 @@ void computeCamera()
             t = smoothStep(g_interactTimer / CAMERA_MOVE_TIME);
         else if (g_interactState == INTERACT_RETURNING)
             t = 1.0f - smoothStep(g_interactTimer / CAMERA_MOVE_TIME);
+
+        // El TV: el camera btelef wara w terga3 (gowa el interaction) - nelef el etegah 7awalen el eye
+        float turn = tvCameraTurn();
+        if (turn != 0.0f)
+        {
+            glm::vec3 dir = objTarget - objEye;
+            dir = glm::vec3(glm::rotate(glm::mat4(1.0f), glm::radians(turn), WORLD_UP) * glm::vec4(dir, 0.0f));
+            objTarget = objEye + dir;
+        }
 
         eye = glm::mix(eye, objEye, t);
         target = glm::mix(target, objTarget, t);

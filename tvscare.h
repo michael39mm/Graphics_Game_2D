@@ -2,12 +2,14 @@
 #define TVSCARE_H
 
 // ==========================================
-// El TV jump scare (fel beit bas)
-//  1) E 3al TV: el camera btro7 lel TV, el shasha alwanha btet3'ayar w maktoob "LOOK BEHIND YOU"
-//  2) ba3d ma el camera terga3: el kalam fadel 3al shasha (TV_MESSAGE)
-//  3) lama tbos wara (b3eed 3an el TV aktar men 120 daraga): el mask yetla3 3al shasha (TV_MASK)
-//  4) lama terga3 tbos 3al TV: el mask byenot men el shasha le weshak (TV_RUSH)
-//  5) ba3d keda el TV byerga3 zay ma kan (TV_OFF) - el object raga3 le 7alto el asleya
+// El TV jump scare (fel beit bas) - kolo gowa interaction wa7da (E), b el wa2t:
+//  0.0 -> 2.0 : el camera 3al TV, el shasha alwanha btet3'ayar w maktoob "LOOK BEHIND YOU"
+//  2.0 -> 2.6 : el camera btelef wara lewa7daha (180 daraga)
+//  2.6 -> 3.8 : bassa wara... mafeesh 7aga (w el mask byetla3 3al shasha w enta mesh shayfo)
+//  3.8 -> 4.4 : el camera btelef terga3 3al TV: el mask 3al shasha 7amra
+//  4.4 -> 5.0 : el mask byenot men el shasha le weshak
+//  5.0 -> 5.6 : yefdal 2odamak shwaya
+//  ba3d keda: el camera btrga3 lel player w el TV byerga3 zay ma kan (mafeesh shasha w mafeesh mask)
 // ==========================================
 
 #include "globals.h"
@@ -15,17 +17,13 @@
 #include "interaction.h"
 #include "hud.h"
 
-const int TV_OFF     = 0;
-const int TV_MESSAGE = 1;
-const int TV_MASK    = 2;
-const int TV_RUSH    = 3;
-
-int   g_tvState = TV_OFF;
-float g_tvTimer = 0.0f;
-float g_tvColorTime = 0.0f;   // el wa2t bta3 el alwan (3ashan tet3'ayar bboto2)
-
-const float RUSH_TIME = 0.6f;   // el mask byewsal le weshak f 2ad eh
-const float RUSH_HOLD = 0.5f;   // w yefdal 2odamak 2ad eh
+const float TV_MESSAGE_END = 2.0f;   // el kalam
+const float TV_TURN_TIME   = 0.6f;   // el laffa bta5od 2ad eh
+const float TV_BACK_START  = 3.8f;   // emta terga3 tbos 3al TV
+const float TV_MASK_START  = 2.5f;   // el mask byetla3 3al shasha (wa2t ma enta bases wara)
+const float TV_RUSH_START  = 4.4f;
+const float TV_RUSH_TIME   = 0.6f;
+const float TV_TOTAL       = 5.6f;   // el interaction kolaha (animDuration bta3 el TV)
 
 // Makan el shasha 3al TV (bel metr, nesba le nos el TV men ta7t):
 // el TV 3ard-o ~0.89 w ertefa3o 0.55, w el shasha 3al shmal shwaya (el zoraayer 3al yemeen)
@@ -85,64 +83,64 @@ glm::vec3 screenColor(float t)
                      0.5f + 0.5f * cos(6.2832f * (h + 0.67f))) * 0.85f + glm::vec3(0.1f);
 }
 
-// Kol frame: el anta2olat ben el 7alat + nour el TV
+// El TV shaghal delwa2ty? w ba2alo 2ad eh (t bel sawany)
+bool tvTime(float& t)
+{
+    int i = findTV();
+    if (i == -1 || !currentScene().objects[i].active)
+        return false;
+
+    t = currentScene().objects[i].animTime;
+    return true;
+}
+
+// El laffa bta3et el camera (bel daraga): 0 = bassa 3al TV, 180 = bassa wara
+float tvCameraTurn()
+{
+    float t;
+    if (!tvTime(t))
+        return 0.0f;
+
+    if (t < TV_MESSAGE_END)
+        return 0.0f;
+    if (t < TV_MESSAGE_END + TV_TURN_TIME)
+        return 180.0f * smoothStep((t - TV_MESSAGE_END) / TV_TURN_TIME);
+    if (t < TV_BACK_START)
+        return 180.0f;
+    if (t < TV_BACK_START + TV_TURN_TIME)
+        return 180.0f * (1.0f - smoothStep((t - TV_BACK_START) / TV_TURN_TIME));
+    return 0.0f;
+}
+
+// Kol frame: nour el TV (point light 1) byeb2a nafs lon el shasha, w a7mar lama el mask yetla3
 void updateTvScare()
 {
     int i = findTV();
-    if (i == -1)
+    float t;
+    if (i == -1 || !tvTime(t))
         return;
 
     SceneObject& tv = currentScene().objects[i];
-    g_tvColorTime += g_deltaTime;
+    if (tv.lightIndex == -1)
+        return;
 
-    // Wa2t el interaction: el shasha shaghala, w ba3d ma ye5las yefdal el kalam
-    if (tv.active)
-        g_tvState = TV_MESSAGE;
-
-    float angle = angleToObject(tv);
-    float distance = flatDistance(tv.position, g_playerPos);
-
-    if (g_tvState == TV_MESSAGE && !tv.active && g_interactState == INTERACT_NONE && angle > 120.0f)
+    if (t < TV_MASK_START)
     {
-        // Bast wara: el mask yetla3 3al shasha (enta mesh shayfo)
-        g_tvState = TV_MASK;
-    }
-    else if (g_tvState == TV_MASK && angle < 25.0f && distance < 8.0f)
-    {
-        // Rege3t bast 3al TV: el mask byenot 3aleek
-        g_tvState = TV_RUSH;
-        g_tvTimer = 0.0f;
-    }
-    else if (g_tvState == TV_RUSH)
-    {
-        g_tvTimer += g_deltaTime;
-        if (g_tvTimer > RUSH_TIME + RUSH_HOLD)
-            g_tvState = TV_OFF;   // el TV byerga3 zay ma kan
-    }
-
-    // Nour el TV (point light 1) byeb2a nafs lon el shasha
-    if (g_tvState == TV_MESSAGE && tv.lightIndex != -1)
-    {
-        g_lightTint[tv.lightIndex] = screenColor(g_tvColorTime) * 1.3f;
+        g_lightTint[tv.lightIndex] = screenColor(t) * 1.3f;
         g_lightBoost[tv.lightIndex] = 0.6f;
     }
-    else if ((g_tvState == TV_MASK || g_tvState == TV_RUSH) && tv.lightIndex != -1)
+    else
     {
         g_lightTint[tv.lightIndex] = glm::vec3(1.0f, 0.15f, 0.1f);   // a7mar
     }
 }
 
-void resetTvScare()
-{
-    g_tvState = TV_OFF;
-    g_tvTimer = 0.0f;
-}
-
-// Nersem el shasha (lon + kalam) bel HUD shader fo2 el TV
+// Nersem el shasha (lon + kalam) bel HUD shader fo2 el TV (bas wa2t el interaction)
 void drawTvScreen(const glm::mat4& view, const glm::mat4& projection)
 {
     int i = findTV();
-    if (i == -1 || g_tvState == TV_OFF)
+    float t;
+    if (i == -1 || !tvTime(t))
         return;
 
     SceneObject& tv = currentScene().objects[i];
@@ -152,13 +150,13 @@ void drawTvScreen(const glm::mat4& view, const glm::mat4& projection)
     g_hudAspect = SCREEN_H / SCREEN_W;
     glDepthFunc(GL_LEQUAL);   // el kalam fe nafs makan el lon: lazem yetrsem fo2o
 
-    if (g_tvState == TV_MESSAGE)
+    if (t < TV_MASK_START)
     {
-        glm::vec3 c = screenColor(g_tvColorTime);
+        glm::vec3 c = screenColor(t);
         drawRect(-1.0f, -1.0f, 2.0f, 2.0f, glm::vec4(c, 1.0f));
 
         // El kalam beyban w ye5tefy bboto2 (marra kol sanya)
-        if (sin(g_tvColorTime * 3.0f) > -0.6f)
+        if (sin(t * 3.0f) > -0.6f)
         {
             drawTextShadow("LOOK", 0.0f, 0.12f, 0.042f, glm::vec4(1.0f), true);
             drawTextShadow("BEHIND YOU", 0.0f, -0.42f, 0.042f, glm::vec4(1.0f), true);
@@ -174,12 +172,13 @@ void drawTvScreen(const glm::mat4& view, const glm::mat4& projection)
     g_hudAspect = 0.0f;
 }
 
-// El mask: 3al shasha (TV_MASK) aw byenot men el shasha le weshak (TV_RUSH)
+// El mask: 3al shasha (ba3d TV_MASK_START) aw byenot men el shasha le weshak (ba3d TV_RUSH_START)
 // byetrsem bel lighting shader zay ay model (el ma3moola fel render.h)
 bool getTvMask(glm::vec3& position, float& rotationY, float& height)
 {
     int i = findTV();
-    if (i == -1 || (g_tvState != TV_MASK && g_tvState != TV_RUSH))
+    float t;
+    if (i == -1 || !tvTime(t) || t < TV_MASK_START)
         return false;
 
     SceneObject& tv = currentScene().objects[i];
@@ -191,10 +190,10 @@ bool getTvMask(glm::vec3& position, float& rotationY, float& height)
     rotationY = tv.rotationY;
     height = startHeight;
 
-    if (g_tvState == TV_RUSH)
+    if (t >= TV_RUSH_START)
     {
         // Men el shasha le 2odam el camera bel zabt (smoothStep 3ashan yebda2 bate2 w yesra3)
-        float t = smoothStep(g_tvTimer / RUSH_TIME);
+        t = smoothStep((t - TV_RUSH_START) / TV_RUSH_TIME);
         glm::vec3 target = g_cameraPos + g_cameraFront * 0.45f - glm::vec3(0.0f, 0.25f, 0.0f);
         position = glm::mix(start, target, t);
         height = glm::mix(startHeight, 0.5f, t);
