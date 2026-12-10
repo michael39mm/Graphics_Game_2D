@@ -7,7 +7,7 @@
 //  2.0 -> 2.6 : el camera btelef wara lewa7daha (180 daraga)
 //  2.6 -> 3.8 : bassa wara... mafeesh 7aga (w el mask byetla3 3al shasha w enta mesh shayfo)
 //  3.8 -> 4.4 : el camera btelef terga3 3al TV: el mask 3al shasha 7amra
-//  4.4 -> 5.0 : el mask byenot men el shasha le weshak
+//  4.4 -> 5.0 : el mask byenot men el shasha le weshak (w el camera btetrese3 shwaya)
 //  5.0 -> 5.6 : yefdal 2odamak shwaya
 //  ba3d keda: el camera btrga3 lel player w el TV byerga3 zay ma kan (mafeesh shasha w mafeesh mask)
 // ==========================================
@@ -121,6 +121,11 @@ void updateTvScare()
         return;
 
     SceneObject& tv = currentScene().objects[i];
+
+    // Men 4.4 sanya (el mask byenot): el camera btetrese3 shwaya w el ra3sha bt2el le7ad el a5er
+    if (t >= TV_RUSH_START)
+        g_scareShake = 0.6f * (1.0f - (t - TV_RUSH_START) / (TV_TOTAL - TV_RUSH_START));
+
     if (tv.lightIndex == -1)
         return;
 
