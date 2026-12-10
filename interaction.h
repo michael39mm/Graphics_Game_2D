@@ -143,16 +143,13 @@ void setGroupActive(int group, bool active, float time)
     }
 }
 
-// Lon "3ashwa2y" men el alwan el 2aweya (lel TV): kol 0.1 sanya lon
-// masalan p = 0.05 -> a7mar, p = 0.15 -> abyad, p = 0.25 -> a5dar ...
+// Lon el TV wa2t el interaction: zay el "tashweesh" (static) - ramady w eswed bas, men 3'er alwan
+// el nour beyetla3 w yenzel bboto2 shwaya (mesh flashes sare3a) 3ashan mayeb2ash mo2zy lel 3en
+// masalan p = 0 -> ramady fate7 (1.1), w ba3d keda beyetla3 w yenzel ben ~0.65 w ~1.55 (2 marrat fel sanya ta2reeban)
 glm::vec3 flashColor(float p)
 {
-    const glm::vec3 COLORS[5] = {
-        glm::vec3(2.0f, 0.1f, 0.1f), glm::vec3(2.0f, 2.0f, 2.0f), glm::vec3(0.1f, 2.0f, 0.2f),
-        glm::vec3(0.2f, 0.3f, 2.0f), glm::vec3(2.0f, 0.1f, 1.5f)
-    };
-    int i = (int)(p * 25.0f) % 5;
-    return COLORS[i];
+    float g = 1.1f + 0.35f * sin(p * 23.0f) + 0.1f * sin(p * 61.0f);
+    return glm::vec3(g);
 }
 
 // Kol frame: el timer + el anta2olat (GOING -> PLAYING -> RETURNING -> NONE)
@@ -195,12 +192,12 @@ void updateInteraction()
                 g_lightBoost[o.lightIndex] = 1.5f * wave;
         }
 
-        // El TV: el nour lono byet3'ayar ma3 el shasha + el camera btetrese3 (jump scare)
+        // El TV: el nour byeb2a ramady w beyetla3 w yenzel ma3 el tashweesh + ra3sha 5afeefa
         if (o.animType == ANIM_FLASH)
         {
-            g_lightBoost[o.lightIndex] = 3.0f * wave;
-            g_lightTint[o.lightIndex] = flashColor(p);
-            g_scareShake = wave;
+            g_lightBoost[o.lightIndex] = 1.6f * wave;
+            g_lightTint[o.lightIndex] = flashColor(p) * glm::vec3(0.9f, 0.95f, 1.0f);
+            g_scareShake = 0.4f * wave;
         }
 
         // El haykal byenot: el camera btetrese3 fel awel
@@ -407,7 +404,7 @@ glm::vec3 getObjectTint(const SceneObject& o)
     float wave = sin(3.14159f * p);
 
     if (o.animType == ANIM_FLASH)
-        return glm::mix(tint, flashColor(p), wave);   // el shasha betnawar alwan
+        return glm::mix(tint, flashColor(p), wave);   // el TV byeb2a ramady w beyrfrf (tashweesh)
 
     return glm::mix(tint, o.animTint, wave);
 }

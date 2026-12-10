@@ -20,7 +20,7 @@ const int ANIM_SCALE     = 3;   // yekbar w yerga3 - amount = el zyada (0.6 = 60
 const int ANIM_SPIN      = 4;   // laffat kamla (el marwa7a) - amount = 3adad el laffat
 const int ANIM_SHAKE     = 5;   // yetrese3 (el telephone, el 3arabeya) - amount = metr
 const int ANIM_SWING     = 6;   // zay el bandool rayeh gay (el haykal, el korsy el hazaz) - amount = daraga
-const int ANIM_FLASH     = 7;   // el TV: alwan betnawar wara ba3d (jump scare) - mafeesh 7araka
+const int ANIM_FLASH     = 7;   // el TV: tashweesh ramady w eswed (jump scare) - mafeesh 7araka
 const int ANIM_FALL      = 8;   // el kotob bto2a3 men el maktaba 3al ard w terga3 - amount = 2ad eh tetla3 le 2odam
 const int ANIM_LIFT      = 9;   // el sekeena: tetla3 fo2 w telef w tenzel - amount = el ertefa3
 const int ANIM_LUNGE     = 10;  // el haykal byenot 3aleek fag2a w yerga3 - amount = el masafa
@@ -266,7 +266,7 @@ void buildHouse()
     addObject(s, "DRESSER", "assets/house/side_table_dresser",
               glm::vec3(-5.6f, 0.0f, 0.0f), 90.0f, glm::vec3(0.75f, 0.7f, 0.45f), glm::vec3(0.4f, 0.25f, 0.15f));
 
-    // 2) El TV: jump scare (alwan betnawar + el nour bta3o + el camera btetrese3)
+    // 2) El TV: jump scare (tashweesh ramady + el nour bta3o beyrfrf + el camera btetrese3 shwaya)
     SceneObject& tv = addObject(s, "TV", "assets/house/old_tv",
                                 glm::vec3(-5.6f, 0.7f, 0.0f), 90.0f, glm::vec3(0.8f, 0.55f, 0.5f),
                                 glm::vec3(0.15f, 0.15f, 0.15f));
@@ -333,13 +333,13 @@ void buildHouse()
         setHorror(book, ANIM_FALL, glm::vec3(0.0f), 0.45f, glm::vec3(0.0f));
     }
 
-    // ===== El shama3a gamb el bab w el mask 3aleha: el mask bybos 3aleek wa7da wa7da =====
+    // ===== El shama3a gamb el bab w el mask 3aleha: fel horror el mask byelef yebos 3aleek =====
     addObject(s, "COAT HANGER", "assets/house/coat_hanger",
               glm::vec3(4.7f, 0.0f, 4.2f), 0.0f, glm::vec3(0.5f, 1.8f, 0.5f), glm::vec3(0.35f, 0.22f, 0.12f));
     SceneObject& mask = addObject(s, "MASK", "assets/house/scream_mask",
                                   glm::vec3(4.55f, 1.4f, 4.05f), 180.0f, glm::vec3(0.2f, 0.34f, 0.12f),
                                   glm::vec3(0.95f, 0.95f, 0.95f));
-    mask.watchPlayer = 1;
+    mask.watchPlayer = 2;   // bas fel horror (zay el haykal)
     setHorror(mask, ANIM_SHAKE, glm::vec3(1.0f, 0.0f, 0.0f), 0.01f, glm::vec3(0.0f));
 
     // ===== El nour =====

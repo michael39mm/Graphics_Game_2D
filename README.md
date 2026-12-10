@@ -63,7 +63,7 @@ You can also click the 4 buttons on screen with the mouse.
 ## The interactions (press E when you are close enough and facing the object)
 | Scene | Object | What happens | Motion |
 |---|---|---|---|
-| House | TV | jump scare: the screen flashes colors, its light floods the room, the camera shakes | color + light |
+| House | TV | jump scare: the TV flickers grey like static, its light pulses, the camera shakes a little | color + light |
 | House | Phone | rings: vibrates and turns red | shake + color |
 | House | Bookshelf | the books on top fall to the floor one after another, then float back | fall (group) |
 | House | Rocking chair | rocks back and forth | swing |
@@ -74,14 +74,13 @@ You can also click the 4 buttons on screen with the mouse.
 | Garage | Skeleton | lunges at you, then goes back | fast translation |
 
 ## Horror mode (H)
-- **House:** the mask on the coat hanger turns faster to watch you and shakes, someone bangs on the front door,
+- **House:** the mask on the coat hanger turns to watch you and shakes, someone bangs on the front door,
   the books fall by themselves, the rocking chair rocks, the phone vibrates, the lights flicker red.
 - **Garage:** the ceiling bulb swings and its light moves with it, the car bounces with its lights blinking red,
   the garage door creeps up and slams down, the fridge shakes, the knife rattles, the skeleton turns to watch you,
   the fan spins.
 - Both: the camera shakes and the fog gets thicker.
 
-The mask on the coat hanger always turns slowly toward the player, even outside horror mode.
 
 ## Models
 Every model's folder is set in `scene.h` (`buildHouse` / `buildGarage`). Textures were shrunk to 1024 px
