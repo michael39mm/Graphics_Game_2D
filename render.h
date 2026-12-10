@@ -12,6 +12,7 @@
 #include "scene.h"
 #include "interaction.h"
 #include "lights.h"
+#include "tvscare.h"
 
 Shader* g_lightingShader = nullptr;
 Shader* g_lampShader = nullptr;
@@ -206,7 +207,21 @@ void drawScene()
     drawFloorsAndWalls();
     drawObjects();
     drawPlayer();
+
+    // El mask elly 3al shashet el TV (aw byenot 3aleek) - nafs model el mask
+    glm::vec3 maskPos;
+    float maskRotation, maskHeight;
+    if (getTvMask(maskPos, maskRotation, maskHeight))
+    {
+        Model* mask = findMaskModel();
+        glm::mat4 m = buildModelMatrix(mask, maskPos, maskRotation,
+                                       glm::vec3(maskHeight * 0.6f, maskHeight, maskHeight * 0.35f),
+                                       glm::mat4(1.0f), 0.0f, 0.0f);
+        drawModelOrBox(mask, m, glm::vec3(0.95f), glm::vec3(1.6f));
+    }
+
     drawLightBulbs();
+    drawTvScreen(g_view, g_projection);
 }
 
 #endif

@@ -20,7 +20,7 @@ const int ANIM_SCALE     = 3;   // yekbar w yerga3 - amount = el zyada (0.6 = 60
 const int ANIM_SPIN      = 4;   // laffat kamla (el marwa7a) - amount = 3adad el laffat
 const int ANIM_SHAKE     = 5;   // yetrese3 (el telephone, el 3arabeya) - amount = metr
 const int ANIM_SWING     = 6;   // zay el bandool rayeh gay (el haykal, el korsy el hazaz) - amount = daraga
-const int ANIM_FLASH     = 7;   // el TV: tashweesh ramady w eswed (jump scare) - mafeesh 7araka
+const int ANIM_FLASH     = 7;   // el TV: el shasha betnawar alwan w maktoob 3aleha (shoof tvscare.h) - mafeesh 7araka
 const int ANIM_FALL      = 8;   // el kotob bto2a3 men el maktaba 3al ard w terga3 - amount = 2ad eh tetla3 le 2odam
 const int ANIM_LIFT      = 9;   // el sekeena: tetla3 fo2 w telef w tenzel - amount = el ertefa3
 const int ANIM_LUNGE     = 10;  // el haykal byenot 3aleek fag2a w yerga3 - amount = el masafa
@@ -99,6 +99,8 @@ struct SceneObject
     // ===== El 7ala delwa2ty =====
     bool  active = false;      // el interaction shaghala
     float animTime = 0.0f;     // ba2alha 2ad eh
+    bool  fallen = false;      // el ketab we2e3 3al ard w fadel hnak (lel kotob bas)
+    float horrorFall = -1.0f;  // fel horror: el ketab bey2a3 lewa7do (-1 = mesh bey2a3)
 };
 
 // 7etta men 7eta (lo7): base = nos el 7erf el ta7tany
@@ -266,13 +268,13 @@ void buildHouse()
     addObject(s, "DRESSER", "assets/house/side_table_dresser",
               glm::vec3(-5.6f, 0.0f, 0.0f), 90.0f, glm::vec3(0.75f, 0.7f, 0.45f), glm::vec3(0.4f, 0.25f, 0.15f));
 
-    // 2) El TV: jump scare (tashweesh ramady + el nour bta3o beyrfrf + el camera btetrese3 shwaya)
+    // 2) El TV: el shasha alwan w maktoob "LOOK BEHIND YOU" -> tbos wara -> el mask yetla3 3al shasha -> ynot 3aleek
     SceneObject& tv = addObject(s, "TV", "assets/house/old_tv",
                                 glm::vec3(-5.6f, 0.7f, 0.0f), 90.0f, glm::vec3(0.8f, 0.55f, 0.5f),
                                 glm::vec3(0.15f, 0.15f, 0.15f));
     makeInteractive(tv, 2.6f, 35.0f, 1.5f, 0.0f, 0.1f);
     setInteraction(tv, ANIM_FLASH, glm::vec3(0.0f), 0.0f, glm::vec3(0.0f));
-    tv.animDuration = 2.5f;
+    tv.animDuration = 4.0f;
     tv.lightIndex = 1;
 
     // ===== El kanaba bassa 3al TV w el tarabeeza fel nos =====
@@ -299,10 +301,12 @@ void buildHouse()
                                    glm::vec3(3.3f, 0.0f, -3.6f), -30.0f, glm::vec3(0.8f, 1.0f, 0.5f),
                                    glm::vec3(0.5f, 0.33f, 0.18f));
     makeInteractive(chair, 2.2f, 35.0f, 2.0f, 90.0f, 0.2f);
-    setInteraction(chair, ANIM_SWING, glm::vec3(1.0f, 0.0f, 0.0f), 14.0f, glm::vec3(0.0f));
-    setHorror(chair, ANIM_SWING, glm::vec3(1.0f, 0.0f, 0.0f), 9.0f, glm::vec3(0.0f));
+    // byehtaz le 2odam w wara (7awalen z 3ashan el model wesho na7yet x)
+    setInteraction(chair, ANIM_SWING, glm::vec3(0.0f, 0.0f, 1.0f), 14.0f, glm::vec3(0.0f));
+    setHorror(chair, ANIM_SWING, glm::vec3(0.0f, 0.0f, 1.0f), 9.0f, glm::vec3(0.0f));
 
-    // ===== 4) El maktaba (3al 7eta el yemeen): E -> el kotob bto2a3 =====
+    // ===== 4) El maktaba (3al 7eta el yemeen): E -> el kotob bto2a3 w tefdal 3al ard =====
+    // btrga3 makanha lama tbos b3eed 3an el maktaba (tlef w terga3 tla2eeha mtrattaba)
     SceneObject& shelf = addObject(s, "BOOKSHELF", "assets/house/dusty_old_bookshelf_free",
                                    glm::vec3(5.75f, 0.0f, 0.5f), 90.0f, glm::vec3(0.9f, 2.0f, 0.38f),
                                    glm::vec3(0.4f, 0.25f, 0.12f));

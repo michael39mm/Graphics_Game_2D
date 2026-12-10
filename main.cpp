@@ -15,6 +15,7 @@
 //  lights.h       el directional + point + spot (zay lab 5)
 //  camera.h       el player w el camera (zay lab 4) + el 4 views
 //  hud.h          el buttons w el kalam 3al shasha
+//  tvscare.h      el TV jump scare ("LOOK BEHIND YOU" -> el mask byenot 3aleek)
 //  render.h       el rasm
 // ==========================================
 
@@ -34,6 +35,7 @@
 #include "lights.h"
 #include "camera.h"
 #include "hud.h"
+#include "tvscare.h"
 #include "render.h"
 
 // Kol scene fakra el player kan fein (3ashan lama nerga3laha nerga3 nafs el makan)
@@ -71,6 +73,7 @@ void switchScene(int scene)
         return;
 
     cancelInteraction();
+    resetTvScare();
 
     g_savedPos[g_currentScene] = g_playerPos;
     g_savedYaw[g_currentScene] = g_yaw;
@@ -290,8 +293,10 @@ int main()
 
         processInput(window);
         updateInteraction();
+        updateTvScare();
         updateHorror();
         updateWatchers();
+        updateBooks();
         updateLights();
         computeCamera();
 

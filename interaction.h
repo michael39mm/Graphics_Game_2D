@@ -127,6 +127,7 @@ void startInteraction()
 
 // El objects elly fel group (masalan el maktaba -> kol el kotob) yeb2o shaghaleen ma3ah
 // active = shaghal wala la2, time = ba2alo 2ad eh
+// lama el interaction ye5las el kotob btefdal we2'3a (fallen) mesh btrga3
 void setGroupActive(int group, bool active, float time)
 {
     if (group == 0)
@@ -137,19 +138,13 @@ void setGroupActive(int group, bool active, float time)
     {
         if (s.objects[i].group == group)
         {
+            if (s.objects[i].active && !active && s.objects[i].animType == ANIM_FALL)
+                s.objects[i].fallen = true;
+
             s.objects[i].active = active;
             s.objects[i].animTime = active ? time : 0.0f;
         }
     }
-}
-
-// Lon el TV wa2t el interaction: zay el "tashweesh" (static) - ramady w eswed bas, men 3'er alwan
-// el nour beyetla3 w yenzel bboto2 shwaya (mesh flashes sare3a) 3ashan mayeb2ash mo2zy lel 3en
-// masalan p = 0 -> ramady fate7 (1.1), w ba3d keda beyetla3 w yenzel ben ~0.65 w ~1.55 (2 marrat fel sanya ta2reeban)
-glm::vec3 flashColor(float p)
-{
-    float g = 1.1f + 0.35f * sin(p * 23.0f) + 0.1f * sin(p * 61.0f);
-    return glm::vec3(g);
 }
 
 // Kol frame: el timer + el anta2olat (GOING -> PLAYING -> RETURNING -> NONE)
@@ -192,13 +187,6 @@ void updateInteraction()
                 g_lightBoost[o.lightIndex] = 1.5f * wave;
         }
 
-        // El TV: el nour byeb2a ramady w beyetla3 w yenzel ma3 el tashweesh + ra3sha 5afeefa
-        if (o.animType == ANIM_FLASH)
-        {
-            g_lightBoost[o.lightIndex] = 1.6f * wave;
-            g_lightTint[o.lightIndex] = flashColor(p) * glm::vec3(0.9f, 0.95f, 1.0f);
-            g_scareShake = 0.4f * wave;
-        }
 
         // El haykal byenot: el camera btetrese3 fel awel
         if (o.animType == ANIM_LUNGE && p < 0.4f)
@@ -276,15 +264,56 @@ glm::mat4 fallMatrix(const SceneObject& o, float f, float forward)
 }
 
 // El so2oot: p men 0 le 1, delay = yestana 2ad eh
-// awel 30% ba3d el delay: bey2a3 (asra3 fel a5er zay el gravity: f = q * q)
-// ba3d keda: fel ard, w fel 20% el a5eera byerga3 makano
+// awel 30% ba3d el delay: bey2a3 (asra3 fel a5er zay el gravity: f = q * q) w ba3d keda yefdal 3al ard
 float fallProgress(float p, float delay)
 {
-    if (p > 0.8f)
-        return 1.0f - smoothStep((p - 0.8f) / 0.2f);
-
     float q = glm::clamp((p - delay) / 0.3f, 0.0f, 1.0f);
     return q * q;
+}
+
+// El kotob el we2'3a btrga3 makanha lama el player ybos b3eed 3an el maktaba (aktar men 110 daraga)
+// fel horror: lama ybos 3al maktaba tany el kotob bto2a3 lewa7daha (wa7ed wara el tany)
+void updateBooks()
+{
+    Scene& s = currentScene();
+
+    for (int i = 0; i < (int)s.objects.size(); i++)
+    {
+        SceneObject& shelf = s.objects[i];
+        if (shelf.triggerGroup == 0 || shelf.active)
+            continue;
+
+        float angle = angleToObject(shelf);
+
+        for (int j = 0; j < (int)s.objects.size(); j++)
+        {
+            SceneObject& book = s.objects[j];
+            if (book.group != shelf.triggerGroup || book.active)
+                continue;
+
+            // Basset b3eed -> el kotob terga3 el maktaba (mesh shayfha w heya btrga3)
+            if (angle > 110.0f)
+            {
+                book.fallen = false;
+                book.horrorFall = -1.0f;
+                continue;
+            }
+
+            // Fel horror w enta bases 3al maktaba: bey2a3 lewa7do
+            if (g_horror && !book.fallen && angle < 45.0f && book.horrorFall < 0.0f)
+                book.horrorFall = 0.0f;
+
+            if (book.horrorFall >= 0.0f)
+            {
+                book.horrorFall += g_deltaTime;
+                if (book.horrorFall >= 1.5f)
+                {
+                    book.fallen = true;
+                    book.horrorFall = -1.0f;
+                }
+            }
+        }
+    }
 }
 
 // El 2eema fel interaction: kolaha btebda2 men 0 w btrga3 0 fel a5er (3ashan el object yerga3 zay ma kan)
@@ -352,13 +381,17 @@ glm::mat4 getObjectAnimMatrix(const SceneObject& o)
 {
     glm::mat4 m = glm::mat4(1.0f);
 
-    if (g_horror && !o.active && o.horrorType == ANIM_FALL)
+    if (o.fallen && !o.active)
     {
-        // Fel horror el kotob bto2a3 lewa7daha kol 6 sawany (kol ketab f wa2t mo5talef)
-        float p = fmod(g_horrorTime / 6.0f + o.animDelay * 0.4f, 1.0f);
-        m = m * fallMatrix(o, fallProgress(p, 0.0f), o.horrorAmount);
+        // We2e3 w fadel 3al ard
+        m = m * fallMatrix(o, 1.0f, o.animAmount);
     }
-    else if (g_horror && o.horrorType != ANIM_NONE)
+    else if (o.horrorFall >= 0.0f && !o.active)
+    {
+        // Fel horror bey2a3 lewa7do (nafs so2oot el interaction bas fe 1.5 sanya)
+        m = m * fallMatrix(o, fallProgress(o.horrorFall / 1.5f, o.animDelay), o.horrorAmount);
+    }
+    else if (g_horror && o.horrorType != ANIM_NONE && o.horrorType != ANIM_FALL)
     {
         m = m * motionMatrix(o.horrorType, o.horrorAxis, o.horrorPivot, horrorValue(o, g_horrorTime));
     }
@@ -403,8 +436,6 @@ glm::vec3 getObjectTint(const SceneObject& o)
     float p = o.animTime / o.animDuration;
     float wave = sin(3.14159f * p);
 
-    if (o.animType == ANIM_FLASH)
-        return glm::mix(tint, flashColor(p), wave);   // el TV byeb2a ramady w beyrfrf (tashweesh)
 
     return glm::mix(tint, o.animTint, wave);
 }

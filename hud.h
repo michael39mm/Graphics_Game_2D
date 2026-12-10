@@ -18,6 +18,12 @@ GLuint g_hudVAO = 0;
 GLuint g_hudVBO = 0;
 Shader* g_hudShader = nullptr;
 
+// 3ashan nersem nafs el morab3at w el kalam 3ala 7aga fel 3D (shashet el TV):
+// g_hudBase = matrix bta3 el makan (projection * view * model) w g_hudAspect = nesbet el ertefa3 lel 3ard
+// fel HUD el 3adi: g_hudBase = identity w g_hudAspect = 0 (yesta3mel nesbet el shasha)
+glm::mat4 g_hudBase = glm::mat4(1.0f);
+float g_hudAspect = 0.0f;
+
 // Morab3 men (0,0) le (1,1): 2 triangles
 const float HUD_QUAD[] = {
     0.0f, 0.0f,
@@ -64,7 +70,7 @@ void drawRect(float x, float y, float w, float h, glm::vec4 color)
     glm::mat4 transform = glm::translate(glm::mat4(1.0f), glm::vec3(x, y, 0.0f));
     transform = glm::scale(transform, glm::vec3(w, h, 1.0f));
 
-    g_hudShader->setMat4("u_Transform", transform);
+    g_hudShader->setMat4("u_Transform", g_hudBase * transform);
     g_hudShader->setVec4("u_Color", color);
     glBindVertexArray(g_hudVAO);
     glDrawArrays(GL_TRIANGLES, 0, 6);
@@ -128,7 +134,7 @@ const char* getGlyph(char c)
 // masalan drawText("TOP", 0.5, 0.9, 0.006, ...) -> 7oroof ertefa3ha 7 * 0.006 = 0.042
 void drawText(const std::string& text, float x, float y, float size, glm::vec4 color, bool centered)
 {
-    float aspect = (float)g_screenHeight / (float)g_screenWidth;
+    float aspect = (g_hudAspect > 0.0f) ? g_hudAspect : (float)g_screenHeight / (float)g_screenWidth;
     float pxW = size * aspect;   // 3ashan el pixel yeb2a morab3 mesh mestateel
     float pxH = size;
     float charW = 6.0f * pxW;    // 5 pixels + 1 masafa
@@ -159,7 +165,7 @@ void drawText(const std::string& text, float x, float y, float size, glm::vec4 c
 // Kalam b dell eswed wara (3ashan yeb2a wade7 fo2 ay 7aga)
 void drawTextShadow(const std::string& text, float x, float y, float size, glm::vec4 color, bool centered)
 {
-    float aspect = (float)g_screenHeight / (float)g_screenWidth;
+    float aspect = (g_hudAspect > 0.0f) ? g_hudAspect : (float)g_screenHeight / (float)g_screenWidth;
     drawText(text, x + size * aspect * 0.6f, y - size * 0.6f, size, glm::vec4(0.0f, 0.0f, 0.0f, 0.8f), centered);
     drawText(text, x, y, size, color, centered);
 }

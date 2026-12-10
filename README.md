@@ -57,16 +57,17 @@ You can also click the 4 buttons on screen with the mouse.
 | `camera.h` | the player + 1st/3rd person + the 4 views + the boundaries |
 | `horror.h` | horror mode |
 | `hud.h` | the buttons and on-screen text |
+| `tvscare.h` | the TV jump scare (screen colors, text, the mask rushing at you) |
 | `render.h` | drawing everything |
 | `shaders/` | lighting (lab 5), lamp, hud |
 
 ## The interactions (press E when you are close enough and facing the object)
 | Scene | Object | What happens | Motion |
 |---|---|---|---|
-| House | TV | jump scare: the TV flickers grey like static, its light pulses, the camera shakes a little | color + light |
+| House | TV | the screen slowly changes colors and says LOOK BEHIND YOU. Look away, then back: the Scream mask is on the screen and rushes at your face. Then the TV goes back to normal | color + light + translation |
 | House | Phone | rings: vibrates and turns red | shake + color |
-| House | Bookshelf | the books on top fall to the floor one after another, then float back | fall (group) |
-| House | Rocking chair | rocks back and forth | swing |
+| House | Bookshelf | the books on top fall to the floor one after another and stay there; they are back on the shelf once you look away | fall (group) |
+| House | Rocking chair | rocks forward and backward | swing |
 | Garage | Knife | you "pick it up": it lifts, turns to show the blade, then goes back | lift + rotation |
 | Garage | Garage door | goes up (the street shows) and comes down | translation |
 | Garage | Car | the engine starts (shakes) and the headlights blink | shake + light |
@@ -75,7 +76,7 @@ You can also click the 4 buttons on screen with the mouse.
 
 ## Horror mode (H)
 - **House:** the mask on the coat hanger turns to watch you and shakes, someone bangs on the front door,
-  the books fall by themselves, the rocking chair rocks, the phone vibrates, the lights flicker red.
+  the books fall by themselves when you look at the shelf, the rocking chair rocks, the phone vibrates, the lights flicker red.
 - **Garage:** the ceiling bulb swings and its light moves with it, the car bounces with its lights blinking red,
   the garage door creeps up and slams down, the fridge shakes, the knife rattles, the skeleton turns to watch you,
   the fan spins.
