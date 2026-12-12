@@ -70,26 +70,16 @@ void togglePerspective()
     g_viewMode = VIEW_PLAYER;
 }
 
-// ===== El scenes (5 / 6): ne2fez le ay ooda fe ay wa2t (wala nemshy men el bab) =====
-// kol ooda befakar enta konta fen fiha: masalan sebt el garage 3and el 3arabeya -> 6 traga3ak 3and el 3arabeya
-glm::vec3 g_savedPos[SCENE_COUNT];
-float g_savedYaw[SCENE_COUNT];
-
+// ===== El scenes (5 / 6): ne2fez le ay ooda fe ay wa2t (aw nemshy men el bab) =====
+// masalan enta fel ooda w dost 6 -> tetla3 3and bedayet el garage
 void switchScene(int scene)
 {
     if (scene == g_currentScene)
         return;
 
     cancelInteraction();
-
-    g_savedPos[g_currentScene] = g_playerPos;
-    g_savedYaw[g_currentScene] = g_yaw;
-
     g_currentScene = scene;
-    g_playerPos = g_savedPos[scene];
-    g_yaw = g_savedYaw[scene];
-    g_pitch = 0.0f;
-    updateCameraVectors();
+    resetPlayer();   // bedayet el ooda di (playerStart w startYaw bta3ha)
 }
 
 // ===== Callbacks (zay el lab) =====
@@ -274,11 +264,6 @@ int main()
     initSound();
     g_playerModel = new Model(findModelFile("assets/player"), "floor");   // el model gay ma3ah ard mdawara: mesh 3ayzeenha
 
-    for (int i = 0; i < SCENE_COUNT; i++)
-    {
-        g_savedPos[i] = g_scenes[i].playerStart;
-        g_savedYaw[i] = g_scenes[i].startYaw;
-    }
     resetPlayer();
 
     float lastFrame = (float)glfwGetTime();

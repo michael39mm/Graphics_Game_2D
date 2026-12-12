@@ -348,21 +348,29 @@ void buildHouse()
     shelf.triggerGroup = 1;
     shelf.animDuration = 4.0f;
 
-    // El kotob: nafs el model mettakarar (2 kawmat nayma fo2 el maktaba) - group 1
-    // { x (b3eed 3an el 7eta), ertefa3, z (3ala tool el maktaba), delay }
-    const float BOOKS[6][4] = {
-        { 5.70f, 2.00f, 0.25f, 0.00f },
-        { 5.70f, 2.03f, 0.27f, 0.08f },
-        { 5.70f, 2.06f, 0.24f, 0.16f },
-        { 5.70f, 2.00f, 0.72f, 0.04f },
-        { 5.70f, 2.03f, 0.70f, 0.12f },
-        { 5.70f, 2.06f, 0.73f, 0.20f },
+    // El kotob: 5 models mo5talefa (mafeesh model mettakarar), 2 kawmat nayma fo2 el maktaba - group 1
+    // kol ketab b ma2aso el 7a2y2y (nesbet el model nafsaha 3ashan mayetmaṭṭash)
+    // masalan el ketab el gild el kebeer 3om2o 8 cm, w el ba3do fo2o yebda2 men 2.00 + 0.081
+    const char* BOOK_FILES[5] = {
+        "assets/house/antique_leather_book_big",
+        "assets/house/book_-_encyclopedia",
+        "assets/house/old_book",
+        "assets/house/old_bookk",
+        "assets/house/simple_book",
     };
-    for (int i = 0; i < 6; i++)
+    // { x (b3eed 3an el 7eta), ertefa3, z (3ala tool el maktaba), delay, 3ard, 3om2, tool }
+    const float BOOKS[5][7] = {
+        { 5.70f, 2.000f, 0.25f, 0.00f, 0.300f, 0.081f, 0.238f },   // kawma 1: el gild el kebeer ta7t
+        { 5.70f, 2.081f, 0.27f, 0.08f, 0.207f, 0.041f, 0.280f },   //          el mawsoo3a
+        { 5.70f, 2.122f, 0.24f, 0.16f, 0.178f, 0.044f, 0.250f },   //          el ketab el adeem fo2
+        { 5.70f, 2.000f, 0.72f, 0.04f, 0.167f, 0.028f, 0.260f },   // kawma 2
+        { 5.70f, 2.028f, 0.70f, 0.12f, 0.199f, 0.039f, 0.250f },
+    };
+    for (int i = 0; i < 5; i++)
     {
-        SceneObject& book = addObject(s, "BOOK", "assets/house/simple_book",
+        SceneObject& book = addObject(s, "BOOK", BOOK_FILES[i],
                                       glm::vec3(BOOKS[i][0], BOOKS[i][1], BOOKS[i][2]), -90.0f + i * 7.0f,
-                                      glm::vec3(0.2f, 0.03f, 0.25f), glm::vec3(0.5f, 0.1f, 0.1f));
+                                      glm::vec3(BOOKS[i][4], BOOKS[i][5], BOOKS[i][6]), glm::vec3(0.5f, 0.1f, 0.1f));
         book.group = 1;
         book.animType = ANIM_FALL;
         book.animAmount = 0.45f;
