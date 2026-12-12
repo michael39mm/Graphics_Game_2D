@@ -70,6 +70,28 @@ void togglePerspective()
     g_viewMode = VIEW_PLAYER;
 }
 
+// ===== El scenes (5 / 6): ne2fez le ay ooda fe ay wa2t (wala nemshy men el bab) =====
+// kol ooda befakar enta konta fen fiha: masalan sebt el garage 3and el 3arabeya -> 6 traga3ak 3and el 3arabeya
+glm::vec3 g_savedPos[SCENE_COUNT];
+float g_savedYaw[SCENE_COUNT];
+
+void switchScene(int scene)
+{
+    if (scene == g_currentScene)
+        return;
+
+    cancelInteraction();
+
+    g_savedPos[g_currentScene] = g_playerPos;
+    g_savedYaw[g_currentScene] = g_yaw;
+
+    g_currentScene = scene;
+    g_playerPos = g_savedPos[scene];
+    g_yaw = g_savedYaw[scene];
+    g_pitch = 0.0f;
+    updateCameraVectors();
+}
+
 // ===== Callbacks (zay el lab) =====
 
 void framebufferSizeCallback(GLFWwindow* /*window*/, int width, int height)
@@ -106,6 +128,15 @@ void keyCallback(GLFWwindow* window, int key, int /*scancode*/, int action, int 
     case GLFW_KEY_4:
     case GLFW_KEY_P:
         togglePerspective();
+        break;
+
+    case GLFW_KEY_5:
+    case GLFW_KEY_F1:
+        switchScene(SCENE_HOUSE);
+        break;
+    case GLFW_KEY_6:
+    case GLFW_KEY_F2:
+        switchScene(SCENE_GARAGE);
         break;
 
     case GLFW_KEY_H:
@@ -243,6 +274,11 @@ int main()
     initSound();
     g_playerModel = new Model(findModelFile("assets/player"), "floor");   // el model gay ma3ah ard mdawara: mesh 3ayzeenha
 
+    for (int i = 0; i < SCENE_COUNT; i++)
+    {
+        g_savedPos[i] = g_scenes[i].playerStart;
+        g_savedYaw[i] = g_scenes[i].startYaw;
+    }
     resetPlayer();
 
     float lastFrame = (float)glfwGetTime();
@@ -251,7 +287,7 @@ int main()
         "Controls:\n"
         "  W/A/S/D move   Shift = faster   Arrows (or hold right mouse) = look\n"
         "  E interact   1 top   2 front   3 side   4 / P = 1st <-> 3rd person\n"
-        "  walk through the front door = garage   H = horror\n"
+        "  5 / F1 = house   6 / F2 = garage (or walk through the front door)   H = horror\n"
         "  L lamp   M moon   K flashlight   R reset   Esc quit\n\n";
 
     // ===== El game loop =====

@@ -36,7 +36,8 @@ The game loads the first model file it finds in the folder. You don't need to ch
 | E | interact (only when you are close enough and facing the object) |
 | 1 / 2 / 3 | Top / Front / Side view (press the same key again to go back) |
 | 4 or P | Perspective: toggle 1st ↔ 3rd person |
-| Walk through the front door | Go between the house and the garage (they are one building) |
+| 5 / F1, 6 / F2 | Jump to scene 1 (house) / scene 2 (garage) at any time |
+| Walk through the front door | Also goes between the house and the garage (they are one building) |
 | H | horror mode |
 | L / M / K | lamp on/off / moon brightness / flashlight |
 | R | reset the player |
