@@ -124,8 +124,6 @@ void startInteraction()
     g_interactObject = i;
     g_interactState = INTERACT_GOING;
     g_interactTimer = 0.0f;
-
-    playSound(currentScene().objects[i].sound);   // masalan el phone -> "phone.wav"
 }
 
 // El objects elly fel group (masalan el maktaba -> kol el kotob) yeb2o shaghaleen ma3ah
@@ -170,6 +168,10 @@ void updateInteraction()
         g_interactState = INTERACT_PLAYING;
         g_interactTimer = 0.0f;
         o.active = true;
+
+        // El sot ma3 awel el 7araka (mesh ma3 E): el camera bta5od sanya l7ad ma tewsal
+        // w kol sot ma3mool 3ala 2ad el animation bta3to (masalan el korsy 3 sawany, 4 hazzat)
+        playSound(o.sound);
         setGroupActive(o.triggerGroup, true, 0.0f);
     }
     else if (g_interactState == INTERACT_PLAYING)

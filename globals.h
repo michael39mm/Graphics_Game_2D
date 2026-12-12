@@ -77,7 +77,12 @@ bool g_thirdPerson = false;  // false = 1st person (3en el player), true = wara 
 const int SCENE_HOUSE  = 0;
 const int SCENE_GARAGE = 1;
 const int SCENE_COUNT  = 2;
-int g_currentScene = SCENE_HOUSE;
+int g_currentScene = SCENE_HOUSE;   // el ooda elly enta fiha delwa2ty (btet3'ayar lewa7daha lama te3dy el bab)
+
+// El bab ben el ooda w el garage: nos el bab x = 3, 3ardo 1.1 metr, el 7eta 3and z = 5
+const float DOOR_X = 3.0f;
+const float DOOR_HALF = 0.3f;       // nos el 3ard (0.55) na2es nos 2otr el player (0.25)
+const float DOOR_Z = 5.02f;         // law z akbar men keda -> enta fel garage
 
 // ===== El horror =====
 bool g_horror = false;

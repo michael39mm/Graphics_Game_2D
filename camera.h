@@ -52,15 +52,41 @@ void resetPlayer()
 
 // El 7odood: law 3adda el 7ad yerga3 3aleh
 // masalan el ooda men -5.6 le 5.6 w enta ro7t 5.8 -> terga3 5.6
+// El bab: law x 2odam el bab (2.7 le 3.3) te2dar te3dy men 7ad el ooda le 7ad el garage
+//   masalan enta fel ooda 3and (3.0, 4.6) w mashy le 2odam -> z yezeed 3ady le7ad gowa el garage
+// w law enta gowa el 7eta nafsaha (ben 7ad el ooda w 7ad el garage) mate2darsh tetla3 yemeen aw shmal
 bool applyBoundaries()
 {
     Scene& s = currentScene();
+    Scene& house = g_scenes[SCENE_HOUSE];
+    Scene& garage = g_scenes[SCENE_GARAGE];
     glm::vec3 before = g_playerPos;
 
-    g_playerPos.x = glm::clamp(g_playerPos.x, s.boundMin.x, s.boundMax.x);
-    g_playerPos.z = glm::clamp(g_playerPos.z, s.boundMin.y, s.boundMax.y);
+    bool insideWall = g_playerPos.z > house.boundMax.y && g_playerPos.z < garage.boundMin.y;
+    if (insideWall)
+        g_playerPos.x = glm::clamp(g_playerPos.x, DOOR_X - DOOR_HALF, DOOR_X + DOOR_HALF);
+    else
+        g_playerPos.x = glm::clamp(g_playerPos.x, s.boundMin.x, s.boundMax.x);
+
+    bool inDoorway = fabs(g_playerPos.x - DOOR_X) <= DOOR_HALF;
+    if (inDoorway)
+        g_playerPos.z = glm::clamp(g_playerPos.z, house.boundMin.y, garage.boundMax.y);
+    else
+        g_playerPos.z = glm::clamp(g_playerPos.z, s.boundMin.y, s.boundMax.y);
 
     return before != g_playerPos;   // true = 5abat fel 7eta
+}
+
+// Enta fe anhy ooda? 3ala 7asab z: wara el bab = el garage
+// (el interactions, el collision, el 7odood w el HUD kolohom beyesta3melo el ooda di)
+void updateRoom()
+{
+    int room = (g_playerPos.z > DOOR_Z) ? SCENE_GARAGE : SCENE_HOUSE;
+    if (room != g_currentScene)
+    {
+        cancelInteraction();
+        g_currentScene = room;
+    }
 }
 
 // El collision: el player (dayra) ya5bat fe box ay object?
@@ -126,6 +152,7 @@ void processInput(GLFWwindow* window)
 
     moveWithCollision(move);
     applyBoundaries();
+    updateRoom();
 
     float turn = ARROW_TURN_SPEED * g_deltaTime;
     bool turned = false;

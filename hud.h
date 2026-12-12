@@ -244,7 +244,7 @@ void drawHud()
     }
 
     // ===== El keys =====
-    drawText("WASD MOVE  ARROWS LOOK  E USE  P CAMERA  5/6 SCENE  H HORROR  L LAMP  M MOON  K TORCH",
+    drawText("WASD MOVE  ARROWS LOOK  E USE  P CAMERA  H HORROR  L LAMP  M MOON  K TORCH",
              0.0f, -0.96f, 0.0035f, glm::vec4(0.75f, 0.75f, 0.78f, 0.9f), true);
 
     glEnable(GL_DEPTH_TEST);

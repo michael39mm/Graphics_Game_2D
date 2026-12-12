@@ -394,7 +394,10 @@ void buildGarage()
     addWall(s, glm::vec3(-3.75f, 0.0f, 6.0f), 2.5f, 3.2f, 180.0f, TEX_BRICK);
     addWall(s, glm::vec3(3.75f, 0.0f, 6.0f), 2.5f, 3.2f, 180.0f, TEX_BRICK);
     addWall(s, glm::vec3(0.0f, 2.6f, 6.0f), 5.0f, 0.6f, 180.0f, TEX_BRICK);
-    addWall(s, glm::vec3(0.0f, 0.0f, -6.0f), 10.0f, 3.2f, 0.0f, TEX_BRICK);   // wara
+    // El wara (z = -6) feha fat7a lel bab elly gay men el ooda: x men 2.45 le 3.55, ertefa3 2.1
+    addWall(s, glm::vec3(-1.225f, 0.0f, -6.0f), 7.55f, 3.2f, 0.0f, TEX_BRICK);
+    addWall(s, glm::vec3(4.275f, 0.0f, -6.0f), 1.45f, 3.2f, 0.0f, TEX_BRICK);
+    addWall(s, glm::vec3(3.0f, 2.1f, -6.0f), 1.1f, 1.1f, 0.0f, TEX_BRICK);    // fo2 el bab
     addWall(s, glm::vec3(-5.0f, 0.0f, 0.0f), 12.0f, 3.2f, 90.0f, TEX_BRICK);  // shmal
     addWall(s, glm::vec3(5.0f, 0.0f, 0.0f), 12.0f, 3.2f, -90.0f, TEX_BRICK);  // yemeen
 
@@ -547,10 +550,38 @@ void loadSceneModels()
     }
 }
 
+// Nezo2 scene kamla b offset (kol 7aga fiha: el objects, el 7itan, el ard, el nour, el 7odood)
+// masalan el garage kan men z -6 le 6 -> ba3d (0, 0, 11.05) yeb2a men 5.05 le 17.05 (wara bab el ooda)
+void moveScene(Scene& s, glm::vec3 offset)
+{
+    for (int i = 0; i < (int)s.objects.size(); i++)
+        s.objects[i].position += offset;
+    for (int i = 0; i < (int)s.walls.size(); i++)
+        s.walls[i].base += offset;
+    for (int i = 0; i < (int)s.floors.size(); i++)
+        s.floors[i].center += offset;
+    for (int i = 0; i < NR_POINT_LIGHTS; i++)
+    {
+        s.points[i].position += offset;
+        s.points[i].anchor += offset;
+    }
+
+    s.boundMin += glm::vec2(offset.x, offset.z);
+    s.boundMax += glm::vec2(offset.x, offset.z);
+    s.playerStart += offset;
+    s.viewCenter += offset;
+}
+
+// El 2 scenes gamb ba3d zay beit kebeer: bab el ooda (x = 3, z = 5) beyfta7 3ala el garage
+// el garage byetzo2 le wara el bab: el 7eta el wara bta3to (z = -6) tela2y 7etet el ooda (z = 5)
+// (5 cm zyada 3ashan el 7etteen mayerkabosh 3ala ba3d)
+const glm::vec3 GARAGE_OFFSET = glm::vec3(0.0f, 0.0f, 11.05f);
+
 void buildScenes()
 {
     buildHouse();
     buildGarage();
+    moveScene(g_scenes[SCENE_GARAGE], GARAGE_OFFSET);
 }
 
 #endif

@@ -186,6 +186,40 @@ void drawLightBulbs()
     glBindVertexArray(0);
 }
 
+// El ooda el tanya (masalan el garage wara el bab): nersemha b el nour bta3ha hya
+// el fekra: ne3'ayar g_currentScene shwaya, nersem, w nraga3o
+// (el nour elly beynawar ma3 el interaction (boost / tint) bta3 el ooda elly enta fiha bas, fa nesfaro)
+void drawOtherRoom(Shader& shader)
+{
+    int here = g_currentScene;
+    g_currentScene = (here == SCENE_HOUSE) ? SCENE_GARAGE : SCENE_HOUSE;
+
+    float savedBoost[NR_POINT_LIGHTS];
+    glm::vec3 savedTint[NR_POINT_LIGHTS];
+    for (int i = 0; i < NR_POINT_LIGHTS; i++)
+    {
+        savedBoost[i] = g_lightBoost[i];
+        savedTint[i] = g_lightTint[i];
+        g_lightBoost[i] = 0.0f;
+        g_lightTint[i] = glm::vec3(1.0f);
+    }
+
+    applyLights(shader);
+    drawFloorsAndWalls();
+    drawObjects();
+    drawLightBulbs();   // dah beyesta3mel el lamp shader
+
+    for (int i = 0; i < NR_POINT_LIGHTS; i++)
+    {
+        g_lightBoost[i] = savedBoost[i];
+        g_lightTint[i] = savedTint[i];
+    }
+    g_currentScene = here;
+
+    shader.use();
+    applyLights(shader);   // nraga3 nour el ooda elly enta fiha
+}
+
 void drawScene()
 {
     Scene& s = currentScene();
@@ -204,6 +238,7 @@ void drawScene()
     shader.setFloat("u_FogStart", orthoView ? 1000.0f : (g_horror ? 3.0f : 8.0f));
     shader.setFloat("u_FogEnd", orthoView ? 2000.0f : (g_horror ? 14.0f : 26.0f));
 
+    drawOtherRoom(shader);
     drawFloorsAndWalls();
     drawObjects();
     drawPlayer();
