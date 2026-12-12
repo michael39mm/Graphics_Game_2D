@@ -37,6 +37,7 @@
 #include "hud.h"
 #include "tvscare.h"
 #include "render.h"
+#include "collision.h"
 
 // Kol scene fakra el player kan fein (3ashan lama nerga3laha nerga3 nafs el makan)
 glm::vec3 g_savedPos[SCENE_COUNT];
@@ -262,6 +263,7 @@ int main()
     loadSceneTextures();
     buildScenes();
     loadSceneModels();
+    computeCollisionBoxes();   // box lekol model (lazem ba3d el load)
     g_playerModel = new Model(findModelFile("assets/player"), "floor");   // el model gay ma3ah ard mdawara: mesh 3ayzeenha
 
     for (int i = 0; i < SCENE_COUNT; i++)

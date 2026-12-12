@@ -96,6 +96,12 @@ struct SceneObject
     int   watchPlayer = 0;          // 0 = la2, 1 = dayman, 2 = fel horror bas
     float watchAngle = 0.0f;        // el zawya delwa2ty (btelef bboto2 na7yet el player)
 
+    // ===== El collision: el player mayed5olsh gowah =====
+    bool  solid = true;          // false = nemshy gowah 3ady (masalan el bab elly lazee2 fel 7eta)
+    bool  hasBox = false;        // et7asablo box wala la2 (el 7agat elly fo2 el ras malhash box)
+    glm::vec2 hitMin = glm::vec2(0.0f);   // el box men fo2 (x, z) bel metr
+    glm::vec2 hitMax = glm::vec2(0.0f);
+
     // ===== El 7ala delwa2ty =====
     bool  active = false;      // el interaction shaghala
     float animTime = 0.0f;     // ba2alha 2ad eh
@@ -263,6 +269,7 @@ void buildHouse()
                                   glm::vec3(3.0f, 0.0f, 4.95f), 180.0f, glm::vec3(1.05f, 2.1f, 0.1f),
                                   glm::vec3(0.45f, 0.28f, 0.15f));
     setHorror(door, ANIM_SHAKE, glm::vec3(0.0f, 0.0f, 1.0f), 0.03f, glm::vec3(0.0f));
+    door.solid = false;   // lazee2 fel 7eta asln, el 7od bey2afak 2ablo
 
     // ===== El TV fo2 el dresser (3al 7eta el shmal) =====
     addObject(s, "DRESSER", "assets/house/side_table_dresser",

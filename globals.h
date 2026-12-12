@@ -46,6 +46,7 @@ const float PLAYER_SPEED = 2.5f;           // metr fel sanya
 const float SPRINT_MULTIPLIER = 2.0f;      // Shift = asra3
 const float ARROW_TURN_SPEED = 90.0f;      // daraga fel sanya
 const float MOUSE_SENSITIVITY = 0.1f;
+const float PLAYER_RADIUS = 0.25f;         // el player dayra nos 2otrha 25 cm (lel collision)
 const float EYE_HEIGHT = 1.6f;             // ertefa3 3en el player
 const float PLAYER_HEIGHT = 1.75f;
 

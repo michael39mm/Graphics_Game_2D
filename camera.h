@@ -63,6 +63,41 @@ bool applyBoundaries()
     return before != g_playerPos;   // true = 5abat fel 7eta
 }
 
+// El collision: el player (dayra) ya5bat fe box ay object?
+// el box bey2kbar b PLAYER_RADIUS men kol na7ya, fa nekfy nshoof el no2ta gowah wala la2
+// masalan el kanaba men x -2.45 le -1.55 -> el player mayenfa3sh yeb2a ben -2.7 w -1.3
+bool hitsObject(glm::vec3 pos)
+{
+    Scene& s = currentScene();
+    for (int i = 0; i < (int)s.objects.size(); i++)
+    {
+        SceneObject& o = s.objects[i];
+        if (!o.hasBox)
+            continue;
+        if (pos.x > o.hitMin.x - PLAYER_RADIUS && pos.x < o.hitMax.x + PLAYER_RADIUS &&
+            pos.z > o.hitMin.y - PLAYER_RADIUS && pos.z < o.hitMax.y + PLAYER_RADIUS)
+            return true;
+    }
+    return false;
+}
+
+// Net7arak 3ala x lewa7do w ba3den z lewa7do: law wa7ed fehom 5abat nelgheeh bas
+// keda law mashy mayel 3al kanaba bt-slide gambaha badal ma te2af 5ales
+void moveWithCollision(glm::vec3 move)
+{
+    bool stuck = hitsObject(g_playerPos);   // law asln gowa 7aga (ma3 bedayet el scene) nseebo ye5rog
+
+    glm::vec3 next = g_playerPos;
+    next.x += move.x;
+    if (!hitsObject(next) || stuck)
+        g_playerPos.x = next.x;
+
+    next = g_playerPos;
+    next.z += move.z;
+    if (!hitsObject(next) || stuck)
+        g_playerPos.z = next.z;
+}
+
 // Kol frame (zay processInput fel lab): el zoraar mdoos -> net7arak
 void processInput(GLFWwindow* window)
 {
@@ -78,15 +113,18 @@ void processInput(GLFWwindow* window)
     glm::vec3 front = playerFlatFront();
     glm::vec3 right = glm::normalize(glm::cross(front, WORLD_UP));
 
+    // Ne7seb el 7araka el awel, w ba3den net2aked menha 2abl ma net7arak
+    glm::vec3 move = glm::vec3(0.0f);
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        g_playerPos += front * speed;
+        move += front * speed;
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        g_playerPos -= front * speed;
+        move -= front * speed;
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        g_playerPos += right * speed;
+        move += right * speed;
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        g_playerPos -= right * speed;
+        move -= right * speed;
 
+    moveWithCollision(move);
     applyBoundaries();
 
     float turn = ARROW_TURN_SPEED * g_deltaTime;
