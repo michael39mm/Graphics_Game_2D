@@ -87,3 +87,23 @@ You can also click the 4 buttons on screen with the mouse.
 Every model's folder is set in `scene.h` (`buildHouse` / `buildGarage`). Textures were shrunk to 1024 px
 so the game loads fast. Unused folders: `kitchen_knife_1_t`, `low_poly_butcher_knife_1_t`, `barbershop_roll_up_door`,
 `old_table_1_t`, `table_3_t`, `white_retro_computer_2.5_t` (safe to delete).
+
+## Sounds (bonus)
+
+miniaudio (`miniaudio.h`, one header like stb_image) plays the files in `assets/sounds`.
+To change a sound, replace the file with a new one with the same name.
+
+| Sound | When |
+|---|---|
+| ambient.wav | always, looping, quiet |
+| heartbeat.wav | looping while horror mode is on |
+| door_knock.wav | when horror mode starts |
+| tv_static.wav | TV interaction |
+| mask_scream.wav | the TV mask rushes at you (4.4 s) |
+| phone.wav | phone |
+| chair.wav | rocking chair |
+| books.wav | bookshelf |
+| garage_door.wav | garage door |
+| car_horn.wav | car |
+| knife.wav | knife |
+| bones.wav | skeleton |

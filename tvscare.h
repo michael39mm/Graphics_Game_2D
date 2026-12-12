@@ -122,6 +122,13 @@ void updateTvScare()
 
     SceneObject& tv = currentScene().objects[i];
 
+    // El mask byenot (4.4 sanya): el sreeka marra wa7da
+    // masalan frame fat 4.38 w el ba3do 4.41 -> 3addena el 4.4 fa nshaghal el sot
+    static float lastT = 0.0f;
+    if (lastT < TV_RUSH_START && t >= TV_RUSH_START)
+        playSound("mask_scream.wav");
+    lastT = t;
+
     // Men 4.4 sanya (el mask byenot): el camera btetrese3 shwaya w el ra3sha bt2el le7ad el a5er
     if (t >= TV_RUSH_START)
         g_scareShake = 0.6f * (1.0f - (t - TV_RUSH_START) / (TV_TOTAL - TV_RUSH_START));

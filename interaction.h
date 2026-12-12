@@ -11,6 +11,7 @@
 // ==========================================
 
 #include "globals.h"
+#include "sound.h"
 #include "scene.h"
 #include "horror.h"
 
@@ -123,6 +124,8 @@ void startInteraction()
     g_interactObject = i;
     g_interactState = INTERACT_GOING;
     g_interactTimer = 0.0f;
+
+    playSound(currentScene().objects[i].sound);   // masalan el phone -> "phone.wav"
 }
 
 // El objects elly fel group (masalan el maktaba -> kol el kotob) yeb2o shaghaleen ma3ah

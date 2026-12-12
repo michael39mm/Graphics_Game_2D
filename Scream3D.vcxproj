@@ -101,6 +101,7 @@
   <ItemGroup>
     <ClInclude Include="camera.h" />
     <ClInclude Include="collision.h" />
+    <ClInclude Include="sound.h" />
     <ClInclude Include="globals.h" />
     <ClInclude Include="horror.h" />
     <ClInclude Include="hud.h" />

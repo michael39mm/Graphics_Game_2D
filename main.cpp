@@ -27,6 +27,11 @@
 #include "stb_image.h"
 #undef STB_IMAGE_IMPLEMENTATION
 
+// Nafs el kalam lel miniaudio (el aswat): el implementation marra wa7da hena bas
+#define MINIAUDIO_IMPLEMENTATION
+#include "sound.h"
+#undef MINIAUDIO_IMPLEMENTATION
+
 #include "textures.h"
 #include "shapes.h"
 #include "scene.h"
@@ -264,6 +269,7 @@ int main()
     buildScenes();
     loadSceneModels();
     computeCollisionBoxes();   // box lekol model (lazem ba3d el load)
+    initSound();
     g_playerModel = new Model(findModelFile("assets/player"), "floor");   // el model gay ma3ah ard mdawara: mesh 3ayzeenha
 
     for (int i = 0; i < SCENE_COUNT; i++)
@@ -299,6 +305,7 @@ int main()
         updateWatchers();
         updateBooks();
         updateLights();
+        updateSound();
         computeCamera();
 
         glm::vec3 sky = currentScene().skyColor;
@@ -315,6 +322,7 @@ int main()
     destroyShape(g_cube);
     destroyShape(g_wallShape);
     destroyShape(g_floorShape);
+    cleanupSound();
     glfwTerminate();
     return 0;
 }

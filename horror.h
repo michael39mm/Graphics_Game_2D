@@ -9,6 +9,7 @@
 // ==========================================
 
 #include "globals.h"
+#include "sound.h"
 
 float g_horrorTime = 0.0f;   // ba2alo shaghal 2ad eh (3ashan el 7arakat tebda2 men el awel)
 float g_scareShake = 0.0f;   // ra3sha fag2a men jump scare (el TV, el haykal) - men 0 le 1
@@ -17,6 +18,10 @@ void toggleHorror()
 {
     g_horror = !g_horror;
     g_horrorTime = 0.0f;
+
+    // Awel ma el horror yebda2: 7ad bey5abat 3al bab (w do2at el 2alb btebda2 fel updateSound)
+    if (g_horror)
+        playSound("door_knock.wav");
 }
 
 void updateHorror()

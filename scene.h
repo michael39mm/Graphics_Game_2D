@@ -78,6 +78,7 @@ struct SceneObject
     glm::vec3 animPivot = glm::vec3(0.0f);   // byelef 7awalen eh (masalan el mafasla bta3et el bab)
     float animDuration = 3.0f;               // el 7araka bta5od 2ad eh
     glm::vec3 animTint = glm::vec3(1.0f);    // lono byet3'ayar le eh (1,1,1 = mafeesh)
+    std::string sound;                       // el sot elly beyshtaghal ma3 E (masalan "phone.wav")
     int   lightIndex = -1;                   // nour byenawar ma3ah (-1 = mafeesh)
     bool  blinkLight = false;                // el nour beyrmesh (yenawar w yetfy) badal ma yenawar 3ala tool
     int   triggerGroup = 0;                  // law > 0: E 3aleh bey7arak kol el objects elly fel group da (el maktaba -> el kotob)
@@ -280,6 +281,7 @@ void buildHouse()
                                 glm::vec3(-5.6f, 0.7f, 0.0f), 90.0f, glm::vec3(0.8f, 0.55f, 0.5f),
                                 glm::vec3(0.15f, 0.15f, 0.15f));
     makeInteractive(tv, 2.6f, 35.0f, 1.5f, 0.0f, 0.1f);
+    tv.sound = "tv_static.wav";
     setInteraction(tv, ANIM_FLASH, glm::vec3(0.0f), 0.0f, glm::vec3(0.0f));
     tv.animDuration = 5.6f;   // nafs TV_TOTAL fel tvscare.h (el 4 marahel kolaha)
     tv.lightIndex = 1;
@@ -295,6 +297,7 @@ void buildHouse()
                                    glm::vec3(-3.6f, 0.5f, 0.15f), 90.0f, glm::vec3(0.28f, 0.13f, 0.15f),
                                    glm::vec3(0.9f, 0.9f, 0.85f));
     makeInteractive(phone, 1.8f, 30.0f, 0.8f, 0.0f, 0.35f);
+    phone.sound = "phone.wav";
     setInteraction(phone, ANIM_SHAKE, glm::vec3(1.0f, 0.0f, 0.0f), 0.02f, glm::vec3(0.0f));
     phone.animTint = glm::vec3(1.0f, 0.2f, 0.2f);
     setHorror(phone, ANIM_SHAKE, glm::vec3(1.0f, 0.0f, 0.0f), 0.015f, glm::vec3(0.0f));
@@ -308,6 +311,7 @@ void buildHouse()
                                    glm::vec3(3.3f, 0.0f, -3.6f), -30.0f, glm::vec3(0.8f, 1.0f, 0.5f),
                                    glm::vec3(0.5f, 0.33f, 0.18f));
     makeInteractive(chair, 2.2f, 35.0f, 2.0f, 90.0f, 0.2f);
+    chair.sound = "chair.wav";
     // byehtaz le 2odam w wara (7awalen z 3ashan el model wesho na7yet x)
     setInteraction(chair, ANIM_SWING, glm::vec3(0.0f, 0.0f, 1.0f), 14.0f, glm::vec3(0.0f));
     setHorror(chair, ANIM_SWING, glm::vec3(0.0f, 0.0f, 1.0f), 9.0f, glm::vec3(0.0f));
@@ -318,6 +322,7 @@ void buildHouse()
                                    glm::vec3(5.75f, 0.0f, 0.5f), 90.0f, glm::vec3(0.9f, 2.0f, 0.38f),
                                    glm::vec3(0.4f, 0.25f, 0.12f));
     makeInteractive(shelf, 2.4f, 35.0f, 2.8f, 180.0f, -0.1f);   // el model wesho na7yet -z fa el camera 180
+    shelf.sound = "books.wav";
     shelf.triggerGroup = 1;
     shelf.animDuration = 4.0f;
 
@@ -398,6 +403,7 @@ void buildGarage()
                                    glm::vec3(0.0f, 0.0f, 5.95f), 180.0f, glm::vec3(4.6f, 2.6f, 0.15f),
                                    glm::vec3(0.7f, 0.7f, 0.72f));
     makeInteractive(gdoor, 3.0f, 35.0f, 5.0f, 0.0f, 0.2f);
+    gdoor.sound = "garage_door.wav";
     setInteraction(gdoor, ANIM_TRANSLATE, glm::vec3(0.0f, 1.0f, 0.0f), 2.4f, glm::vec3(0.0f));
     setHorror(gdoor, ANIM_SLAM, glm::vec3(0.0f, 1.0f, 0.0f), 0.6f, glm::vec3(0.0f));
 
@@ -406,6 +412,7 @@ void buildGarage()
                                  glm::vec3(0.2f, 0.0f, 0.6f), 90.0f, glm::vec3(1.75f, 1.3f, 4.3f),
                                  glm::vec3(0.2f, 0.25f, 0.45f));
     makeInteractive(car, 3.3f, 40.0f, 5.0f, 35.0f, 0.6f);
+    car.sound = "car_horn.wav";
     setInteraction(car, ANIM_SHAKE, glm::vec3(0.0f, 1.0f, 0.0f), 0.015f, glm::vec3(0.0f));
     car.lightIndex = 2;
     car.blinkLight = true;
@@ -430,6 +437,7 @@ void buildGarage()
                                    glm::vec3(0.8f, 0.8f, 0.8f));
     knife.layZ = 90.0f;   // el sekeena wa2fa fel file -> nenayemha 3al tarabeeza
     makeInteractive(knife, 1.8f, 35.0f, 0.9f, 0.0f, 0.35f);
+    knife.sound = "knife.wav";
     setInteraction(knife, ANIM_LIFT, glm::vec3(0.0f, 1.0f, 0.0f), 0.35f, glm::vec3(0.0f));
     setHorror(knife, ANIM_SHAKE, glm::vec3(0.0f, 0.0f, 1.0f), 0.01f, glm::vec3(0.0f));
 
@@ -441,6 +449,7 @@ void buildGarage()
                                       glm::vec3(-4.2f, 0.0f, -1.5f), 90.0f, glm::vec3(0.8f, 1.8f, 0.6f),
                                       glm::vec3(0.85f, 0.85f, 0.8f));
     makeInteractive(skeleton, 2.4f, 35.0f, 2.2f, 0.0f, 0.0f);
+    skeleton.sound = "bones.wav";
     setInteraction(skeleton, ANIM_LUNGE, glm::vec3(0.0f, 0.0f, 1.0f), 1.0f, glm::vec3(0.0f));
     skeleton.animDuration = 2.0f;
     skeleton.watchPlayer = 2;

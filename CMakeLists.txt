@@ -57,6 +57,16 @@ target_include_directories(Scream3D PRIVATE external/glad/include ${CMAKE_SOURCE
 target_compile_definitions(Scream3D PRIVATE PROJECT_DIR="${CMAKE_SOURCE_DIR}/")
 target_link_libraries(Scream3D PRIVATE glfw glm::glm assimp OpenGL::GL)
 
+# main.cpp kebeer (stb_image + miniaudio gowah) -> Visual Studio me7tag /bigobj
+if(MSVC)
+    target_compile_options(Scream3D PRIVATE /bigobj)
+endif()
+
+# miniaudio 3ala Linux me7tag pthread w dl
+if(UNIX)
+    target_link_libraries(Scream3D PRIVATE pthread dl m)
+endif()
+
 # 3ashan el .exe yeshta3'al men 3'er ma ydawar 3ala dlls bta3et el compiler
 if(MINGW)
     target_link_options(Scream3D PRIVATE -static-libgcc -static-libstdc++ -static)
