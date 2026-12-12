@@ -98,7 +98,8 @@ To change a sound, replace the file with a new one with the same name.
 |---|---|
 | ambient.wav | always, looping, quiet |
 | heartbeat.wav | looping while horror mode is on |
-| door_knock.wav | when horror mode starts |
+| horror_start.mp3 | when horror mode starts (if it is missing, door_knock.wav plays instead) |
+| door_knock.wav | when horror mode starts, if horror_start.mp3 is missing |
 | tv_static.wav | TV interaction |
 | mask_scream.wav | the TV mask rushes at you (4.4 s) |
 | phone.wav | phone |
@@ -108,3 +109,4 @@ To change a sound, replace the file with a new one with the same name.
 | car_horn.wav | car |
 | knife.wav | knife |
 | bones.wav | skeleton |
+| fan.wav | ceiling fan |

@@ -19,9 +19,15 @@ void toggleHorror()
     g_horror = !g_horror;
     g_horrorTime = 0.0f;
 
-    // Awel ma el horror yebda2: 7ad bey5abat 3al bab (w do2at el 2alb btebda2 fel updateSound)
+    // Awel ma el horror yebda2: sot mor3 eb (w do2at el 2alb btebda2 fel updateSound)
+    // law 7atena horror_start.mp3 fel assets/sounds nesta3melo, w law la2 7ad bey5abat 3al bab
     if (g_horror)
-        playSound("door_knock.wav");
+    {
+        if (soundExists("horror_start.mp3"))
+            playSound("horror_start.mp3");
+        else
+            playSound("door_knock.wav");
+    }
 }
 
 void updateHorror()

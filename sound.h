@@ -9,6 +9,7 @@
 
 #include "globals.h"
 #include "miniaudio.h"
+#include <fstream>
 
 ma_engine g_audio;
 bool g_audioOk = false;
@@ -59,6 +60,13 @@ void playSound(const std::string& name)
 
     std::string path = findFile("assets/sounds/" + name);
     ma_engine_play_sound(&g_audio, path.c_str(), NULL);
+}
+
+// El file mawgood fel assets/sounds wala la2? (masalan law lessa ma7atenash horror_start.mp3)
+bool soundExists(const std::string& name)
+{
+    std::ifstream f(findFile("assets/sounds/" + name));
+    return f.good();
 }
 
 // Kol frame: do2at el 2alb shaghala bas fel horror

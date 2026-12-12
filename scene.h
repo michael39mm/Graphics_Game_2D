@@ -395,8 +395,9 @@ void buildHouse()
 
     s.points[0] = makePointLight(glm::vec3(-2.0f, 1.55f, 1.7f), glm::vec3(1.0f, 0.75f, 0.45f), 1.0f, false, false); // el lamba
     s.points[1] = makePointLight(glm::vec3(-5.0f, 1.0f, 0.0f), glm::vec3(0.45f, 0.6f, 1.0f), 0.9f, true, false);    // el TV
-    s.points[2] = makePointLight(glm::vec3(2.5f, 2.8f, 0.5f), glm::vec3(0.9f, 0.85f, 0.7f), 0.5f, false, true);     // el sa2f
-    s.points[3] = makePointLight(glm::vec3(2.5f, 2.3f, -6.5f), glm::vec3(1.0f, 0.55f, 0.2f), 0.9f, false, true);    // barra
+    // el sa2f w barra: el nour bas men 3'er cube (mafeesh model lel lamba di wala lel 2amar)
+    s.points[2] = makePointLight(glm::vec3(2.5f, 2.8f, 0.5f), glm::vec3(0.9f, 0.85f, 0.7f), 0.5f, false, false);    // el sa2f
+    s.points[3] = makePointLight(glm::vec3(2.5f, 2.3f, -6.5f), glm::vec3(1.0f, 0.55f, 0.2f), 0.9f, false, false);   // barra
 }
 
 // ==========================================
@@ -458,6 +459,7 @@ void buildGarage()
                                  glm::vec3(0.6f, 0.5f, 0.4f));
     makeInteractive(fan, 2.4f, 45.0f, 1.9f, 0.0f, -1.0f);
     setInteraction(fan, ANIM_SPIN, glm::vec3(0.0f, 1.0f, 0.0f), 4.0f, glm::vec3(0.0f));
+    fan.sound = "fan.wav";
     setHorror(fan, ANIM_SPIN, glm::vec3(0.0f, 1.0f, 0.0f), 0.6f, glm::vec3(0.0f));
 
     // ===== El workbench (3al yemeen) w 3aleh el sekeena w el TV =====
@@ -466,9 +468,9 @@ void buildGarage()
 
     // 4) El sekeena: E -> nesheelha (tetla3 w telef w tenzel). fel horror btetrese3 lewa7daha
     SceneObject& knife = addObject(s, "KNIFE", "assets/garage/butcher_knife_blood_1_t",
-                                   glm::vec3(4.25f, 0.92f, -2.55f), -90.0f, glm::vec3(0.18f, 0.38f, 0.02f),
+                                   glm::vec3(4.3f, 1.045f, -2.55f), 0.0f, glm::vec3(0.18f, 0.38f, 0.02f),
                                    glm::vec3(0.8f, 0.8f, 0.8f));
-    knife.layZ = 90.0f;   // el sekeena wa2fa fel file -> nenayemha 3al tarabeeza
+    knife.layX = -90.0f;  // el sekeena wa2fa fel file -> nenayemha mafroda 3al tarabeeza (el nasl lfo2)
     makeInteractive(knife, 1.8f, 35.0f, 0.9f, 0.0f, 0.35f);
     knife.sound = "knife.wav";
     setInteraction(knife, ANIM_LIFT, glm::vec3(0.0f, 1.0f, 0.0f), 0.35f, glm::vec3(0.0f));
