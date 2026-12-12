@@ -144,6 +144,15 @@ void drawFloorsAndWalls()
     }
 
     glDisable(GL_CULL_FACE);
+
+    // Bert7et el bab: cube b sora el 5ashab
+    for (int i = 0; i < (int)s.boxes.size(); i++)
+    {
+        BoxPiece& b = s.boxes[i];
+        glm::mat4 m = glm::translate(glm::mat4(1.0f), b.center);
+        m = glm::scale(m, b.size);
+        drawShape(g_cube, shader, m, g_textures[b.texture], glm::vec2(1.0f, b.size.y), b.tint);
+    }
 }
 
 // El lambat el soghayara (zay lab 5): cube soghayar b lon el nour makan kol point light

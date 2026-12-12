@@ -81,7 +81,7 @@ int g_currentScene = SCENE_HOUSE;   // el ooda elly enta fiha delwa2ty (btet3'ay
 
 // El bab ben el ooda w el garage: nos el bab x = 3, 3ardo 1.1 metr, el 7eta 3and z = 5
 const float DOOR_X = 3.0f;
-const float DOOR_HALF = 0.3f;       // nos el 3ard (0.55) na2es nos 2otr el player (0.25)
+const float DOOR_HALF = 0.24f;      // nos el fat7a ben el 3awameed (0.49) na2es nos 2otr el player (0.25)
 const float DOOR_Z = 5.02f;         // law z akbar men keda -> enta fel garage
 
 // ===== El horror =====

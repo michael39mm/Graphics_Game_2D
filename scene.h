@@ -120,6 +120,16 @@ struct WallPiece
     int texture;
 };
 
+// 7etta 5ashab (cube): bert7at el bab ben el ooda w el garage
+// center = nos el cube, size = (3ard, ertefa3, 3om2) bel metr
+struct BoxPiece
+{
+    glm::vec3 center;
+    glm::vec3 size;
+    int texture;
+    glm::vec3 tint;     // n3'ammaq lon el 5ashab shwaya
+};
+
 // 7etta ard
 struct FloorPiece
 {
@@ -136,6 +146,7 @@ struct Scene
     std::vector<SceneObject> objects;
     std::vector<WallPiece> walls;
     std::vector<FloorPiece> floors;
+    std::vector<BoxPiece> boxes;
 
     glm::vec2 boundMin;     // el 7odood (x, z): el player mayetla3sh barraha
     glm::vec2 boundMax;
@@ -210,6 +221,16 @@ void addFloor(Scene& scene, glm::vec3 center, float width, float depth, int text
     scene.floors.push_back(f);
 }
 
+void addBox(Scene& scene, glm::vec3 center, glm::vec3 size, int texture, glm::vec3 tint)
+{
+    BoxPiece b;
+    b.center = center;
+    b.size = size;
+    b.texture = texture;
+    b.tint = tint;
+    scene.boxes.push_back(b);
+}
+
 PointLight makePointLight(glm::vec3 position, glm::vec3 color, float intensity,
                           bool flicker, bool showBulb)
 {
@@ -265,12 +286,13 @@ void buildHouse()
     addWall(s, glm::vec3(-6.0f, 0.0f, 0.0f), 10.0f, 3.0f, 90.0f, TEX_WALLPAPER);  // shmal
     addWall(s, glm::vec3(6.0f, 0.0f, 0.0f), 10.0f, 3.0f, -90.0f, TEX_WALLPAPER);  // yemeen
 
-    // ===== El bab (el model feh el bab w el 7elya w mafto7 shwaya): fel horror 7ad byeTra2 3aleh =====
-    SceneObject& door = addObject(s, "FRONT DOOR", "assets/house/old_door",
-                                  glm::vec3(3.0f, 0.0f, 4.95f), 180.0f, glm::vec3(1.05f, 2.1f, 0.1f),
-                                  glm::vec3(0.45f, 0.28f, 0.15f));
-    setHorror(door, ANIM_SHAKE, glm::vec3(0.0f, 0.0f, 1.0f), 0.03f, glm::vec3(0.0f));
-    door.solid = false;   // lazee2 fel 7eta asln, el 7od bey2afak 2ablo
+    // ===== Bert7et el bab elly beywadeek el garage (x men 2.45 le 3.55, ertefa3 2.1) =====
+    // 2 3awameed + 3arda fo2: 3om2hom 22 cm 3ashan ye3'ato 7etet el ooda (z = 5) w 7etet el garage (z = 5.05)
+    // masalan el 3amood el shmal: nosso 3and x = 2.45 -> men 2.39 le 2.51 (nosso fel 7eta w nosso bayen)
+    glm::vec3 frameColor(0.55f, 0.4f, 0.3f);
+    addBox(s, glm::vec3(2.45f, 1.05f, 5.025f), glm::vec3(0.12f, 2.1f, 0.22f), TEX_WOOD, frameColor);
+    addBox(s, glm::vec3(3.55f, 1.05f, 5.025f), glm::vec3(0.12f, 2.1f, 0.22f), TEX_WOOD, frameColor);
+    addBox(s, glm::vec3(3.0f, 2.16f, 5.025f), glm::vec3(1.22f, 0.12f, 0.22f), TEX_WOOD, frameColor);
 
     // ===== El TV fo2 el dresser (3al 7eta el shmal) =====
     addObject(s, "DRESSER", "assets/house/side_table_dresser",
@@ -560,6 +582,8 @@ void moveScene(Scene& s, glm::vec3 offset)
         s.walls[i].base += offset;
     for (int i = 0; i < (int)s.floors.size(); i++)
         s.floors[i].center += offset;
+    for (int i = 0; i < (int)s.boxes.size(); i++)
+        s.boxes[i].center += offset;
     for (int i = 0; i < NR_POINT_LIGHTS; i++)
     {
         s.points[i].position += offset;
