@@ -96,10 +96,9 @@ To change a sound, replace the file with a new one with the same name.
 
 | Sound | When |
 |---|---|
-| ambient.wav | always, looping, quiet |
-| heartbeat.wav | looping while horror mode is on |
-| horror_start.mp3 | when horror mode starts (if it is missing, door_knock.wav plays instead) |
-| door_knock.wav | when horror mode starts, if horror_start.mp3 is missing |
+| ambient.wav | looping, quiet, whenever horror mode is off |
+| heartbeat.wav | loops in horror mode only if horror_start.mp3 is missing |
+| horror_start.mp3 | loops the whole time horror mode is on, instead of ambient.wav (if it is missing, heartbeat.wav loops) |
 | tv_static.wav | TV interaction |
 | mask_scream.wav | the TV mask rushes at you (4.4 s) |
 | phone.wav | phone |
