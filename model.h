@@ -169,6 +169,25 @@ private:
             vertices.push_back(vertex);
         }
 
+        // Mesh malhash texture coordinates (masalan 7etta fel bab): ne3mel UV men el makan nafso
+        // u = (x + z), v = y, ma2soomeen 3ala 7agm el mesh -> el sora tetfered 3aleh marra
+        // masalan no2ta fel nos -> (0.5, 0.5)
+        if (!mesh->mTextureCoords[0] && !vertices.empty())
+        {
+            glm::vec3 lo(1e9f), hi(-1e9f);
+            for (unsigned int k = 0; k < vertices.size(); k++)
+            {
+                lo = glm::min(lo, vertices[k].Position);
+                hi = glm::max(hi, vertices[k].Position);
+            }
+            glm::vec3 size = glm::max(hi - lo, glm::vec3(0.0001f));
+            for (unsigned int k = 0; k < vertices.size(); k++)
+            {
+                glm::vec3 p = (vertices[k].Position - lo) / size;
+                vertices[k].TexCoords = glm::vec2(p.x + p.z, p.y);
+            }
+        }
+
         for (unsigned int i = 0; i < mesh->mNumFaces; i++)
         {
             aiFace face = mesh->mFaces[i];
